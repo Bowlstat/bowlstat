@@ -1,14 +1,16 @@
 package de.shadowsoft.bowlstat.mobile.data;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
-public class BowlingSession {
+public class BowlingSession implements Serializable {
 
-    private long id;
+    private String id;
     private LocalDate date;
-    private int firstBallAverage;
+    private float firstBallAverage;
     private List<Integer> results;
 
     private int splits;
@@ -17,14 +19,27 @@ public class BowlingSession {
     private int strikes;
 
     public BowlingSession() {
+        id = UUID.randomUUID().toString();
         results = new ArrayList<>();
+        date = LocalDate.now();
     }
 
-    public long getId() {
+    public BowlingSession(LocalDate date, float firstBallAverage, int splits, int killerShots, int spares, int strikes, List<Integer> results) {
+        this();
+        this.date = date;
+        this.firstBallAverage = firstBallAverage;
+        this.results = results;
+        this.splits = splits;
+        this.killerShots = killerShots;
+        this.spares = spares;
+        this.strikes = strikes;
+    }
+
+    public String getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -36,11 +51,11 @@ public class BowlingSession {
         this.date = date;
     }
 
-    public int getFirstBallAverage() {
+    public float getFirstBallAverage() {
         return firstBallAverage;
     }
 
-    public void setFirstBallAverage(int firstBallAverage) {
+    public void setFirstBallAverage(float firstBallAverage) {
         this.firstBallAverage = firstBallAverage;
     }
 

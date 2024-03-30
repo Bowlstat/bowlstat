@@ -2,7 +2,7 @@ package de.shadowsoft.bowlstat.mobile.data;
 
 public interface BowlingDataService {
 
-    void loadData() throws Exception;
+    boolean loadData();
 
     void saveData() throws Exception;
 

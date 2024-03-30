@@ -1,9 +1,10 @@
 package de.shadowsoft.bowlstat.mobile.data;
 
 public class BowlingDataSerializer {
-    public void loadData() throws Exception {
+    public boolean loadData() {
         BowlingDataService dataService = new BowlingDataSerializerMode().getDataService();
-        dataService.loadData();
+        return dataService.loadData();
+
     }
 
     public void saveData() throws Exception {

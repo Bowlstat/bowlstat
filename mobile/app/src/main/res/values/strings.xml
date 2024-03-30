@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">BowlStat</string>
+    <string name="main_tab_statistics_lbl">Statistics</string>
+    <string name="main_tab_data_lbl">Data</string>
+    <string name="tab_data_lbl_title">Bowling sessions</string>
+    <string name="tab_data_btn_add_new_session">New session</string>
+    <string name="li_bowling_session_total">Total: %d</string>
+    <string name="li_bowling_session_game_count">Games: %d</string>
+    <string name="li_bowling_session_avg">Avg: %d</string>
+    <string name="new_session_lbl_date">Date</string>
+    <string name="new_session_lbl_first_ball_avg">1st ball average</string>
+    <string name="new_session_lbl_strikes">Strikes</string>
+    <string name="new_session_lbl_spares">Spares</string>
+    <string name="new_session_lbl_splits">Splits</string>
+    <string name="new_session_lbl_killer_shots">Killer shots</string>
+    <string name="new_session_lbl_results">Results</string>
+    <string name="new_session_btn_save">Save</string>
+    <string name="new_session_btn_cancel">Cancel</string>
+    <string name="new_session_btn_add_result">+</string>
+    <string name="new_session_title">Bowling session</string>
+    <string name="new_session_mode_lbl_edit">Editing session</string>
+    <string name="new_session_mode_lbl_create">Creating new session</string>
 </resources>

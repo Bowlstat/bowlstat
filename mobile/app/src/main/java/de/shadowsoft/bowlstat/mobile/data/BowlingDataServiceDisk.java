@@ -1,5 +1,7 @@
 package de.shadowsoft.bowlstat.mobile.data;
 
+import android.util.Log;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -13,14 +15,15 @@ import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.shadowsoft.bowlstat.mobile.BowlStat;
+import de.shadowsoft.bowlstat.mobile.tools.ShadowLog;
+import de.shadowsoft.bowlstat.mobile.views.BowlStat;
 
 public class BowlingDataServiceDisk implements BowlingDataService {
 
     private static final String FILE_NAME = "bowlstat.data";
 
     @Override
-    public void loadData() throws Exception {
+    public boolean loadData() {
         File file = new File(BowlStat.getAppContext().getFilesDir(), FILE_NAME);
         try (FileInputStream fis = new FileInputStream(file)) {
             try (ObjectInputStream ois = new ObjectInputStream(fis)) {
@@ -32,14 +35,19 @@ public class BowlingDataServiceDisk implements BowlingDataService {
                 BowlingData.getInstance().getSessions().clear();
                 BowlingData.getInstance().getSessions().addAll(sessions);
             }
+        } catch (IOException e) {
+            Log.w(ShadowLog.LOG_TAG, "Unable to load data");
+            return false;
         }
+        return true;
     }
 
     @Override
     public void saveData() throws Exception {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         String json = gson.toJson(BowlingData.getInstance().getSessions());
-        File file = new File(BowlStat.getAppContext().getFilesDir(), FILE_NAME);
+        File parent = BowlStat.getAppContext().getFilesDir();
+        File file = new File(parent, FILE_NAME);
         try (FileOutputStream fos = new FileOutputStream(file, true)) {
             try (ObjectOutputStream oos = new ObjectOutputStream(fos);) {
                 oos.writeObject(json);
