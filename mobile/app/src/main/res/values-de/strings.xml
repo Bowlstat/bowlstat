@@ -34,4 +34,13 @@
     <string name="err_new_session_save_description">Die Session konnte nicht gespeichert werden. Folgender Fehler ist aufgetreten: %s</string>
     <string name="err_load_data_title">Daten konnten nicht geladen werden!</string>
     <string name="err_load_data_description">Daten konnten nicht aus dem lokalen Speicher geladen werden. Fehler: %s</string>
+    <string name="stat_btn_date_range_apply">Anwenden</string>
+    <string name="stat_kpi_avg_pin">Pins: %f</string>
+    <string name="stat_kpi_avg_first_ball">1. Ball: %f</string>
+    <string name="stat_kpi_avg_strike">Strikes: %f</string>
+    <string name="stat_kpi_avg_spare">Spares: %f</string>
+    <string name="stat_kpi_avg_split">Splits: %f</string>
+    <string name="stat_kpi_avg_killer_shot">Killer Shots: %f</string>
+    <string name="stat_kpi_grand_total">Gesamt: %d</string>
+    <string name="stat_kpi_total_games">Spiele: %d</string>
 </resources>

@@ -8,65 +8,62 @@
     android:orientation="vertical">
 
     <TextView
-        android:id="@+id/textView"
+        android:id="@+id/tabStat_lblDateRangeFrom"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="TextView"
-        app:layout_constraintEnd_toEndOf="@+id/editTextText"
-        app:layout_constraintStart_toStartOf="@+id/editTextText"
+        android:text="Date From"
+        app:layout_constraintEnd_toEndOf="@+id/tabStat_txtDateRangeFrom"
+        app:layout_constraintStart_toStartOf="@+id/tabStat_txtDateRangeFrom"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/textView2"
+        android:id="@+id/tabStat_lblDateRangeTo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
-        android:text="TextView"
-        app:layout_constraintEnd_toEndOf="@+id/editTextText3"
-        app:layout_constraintStart_toStartOf="@+id/editTextText3"
+        android:text="Date To"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/tabStat_txtDateRangeTo"
         app:layout_constraintTop_toTopOf="parent" />
 
     <EditText
-        android:id="@+id/editTextText"
+        android:id="@+id/tabStat_txtDateRangeFrom"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         android:ems="10"
-        android:inputType="text"
-        android:text="Name"
-        app:layout_constraintEnd_toStartOf="@+id/editTextText3"
+        android:inputType="datetime|date"
+        app:layout_constraintEnd_toStartOf="@+id/tabStat_txtDateRangeTo"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView" />
+        app:layout_constraintTop_toBottomOf="@+id/tabStat_lblDateRangeFrom" />
 
     <EditText
-        android:id="@+id/editTextText3"
+        android:id="@+id/tabStat_txtDateRangeTo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         android:ems="10"
-        android:inputType="text"
-        android:text="Name"
-        app:layout_constraintEnd_toStartOf="@+id/button"
-        app:layout_constraintStart_toEndOf="@+id/editTextText"
-        app:layout_constraintTop_toBottomOf="@+id/textView2" />
+        android:inputType="datetime|date"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tabStat_txtDateRangeFrom"
+        app:layout_constraintTop_toTopOf="@+id/tabStat_txtDateRangeFrom" />
 
     <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:id="@+id/tabStat_btnDateRangeApply"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
-        android:layout_marginBottom="8dp"
-        android:text="Button"
-        app:layout_constraintBottom_toTopOf="@+id/scrollView2"
+        android:text="@string/stat_btn_date_range_apply"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tabStat_txtDateRangeFrom" />
 
     <ScrollView
         android:id="@+id/scrollView2"
@@ -74,24 +71,124 @@
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editTextText"
+        app:layout_constraintTop_toBottomOf="@+id/divider2"
         tools:layout_editor_absoluteX="0dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="match_parent">
 
             <FrameLayout
-                android:id="@+id/chart_container"
+                android:id="@+id/tabStat_chrtAvgPin"
                 android:layout_width="0dp"
-                android:layout_height="400dp"
+                android:layout_height="300dp"
                 android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginEnd="8dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblGrandTotal" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgFirstBall"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Avg 1st Ball"
+                android:textAlignment="center"
+                android:textSize="24sp"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgPin"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgPin"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgPin" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgStrike"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="8dp"
+                android:text="Avg Strike"
+                app:layout_constraintEnd_toStartOf="@+id/tabStat_lblAvgSpare"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgFirstBall"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgFirstBall" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgSpare"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Avg Spare"
+                android:textAlignment="textEnd"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgFirstBall"
+                app:layout_constraintStart_toEndOf="@+id/tabStat_lblAvgStrike"
+                app:layout_constraintTop_toTopOf="@+id/tabStat_lblAvgStrike" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgSplit"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Avg Split"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgStrike"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgStrike"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgStrike" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgKillerShot"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Avg Killershot"
+                android:textAlignment="textEnd"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgSpare"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgSpare"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgSpare" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgPin"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="8dp"
+                android:text="Avg Pin"
+                android:textAlignment="center"
+                android:textSize="34sp"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tabStat_lblGrandTotal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Grand Total"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgSplit"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgSplit"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgSplit" />
+
+            <TextView
+                android:id="@+id/tabStat_lblTotalGames"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Total Games"
+                android:textAlignment="textEnd"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgKillerShot"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgKillerShot"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgKillerShot" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
+
+    <View
+        android:id="@+id/divider2"
+        android:layout_width="409dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="?android:attr/listDivider"
+        app:layout_constraintTop_toBottomOf="@+id/tabStat_btnDateRangeApply"
+        tools:layout_editor_absoluteX="1dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
