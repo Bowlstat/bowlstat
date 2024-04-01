@@ -12,7 +12,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -157,14 +156,14 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
         {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             builder.setTitle(getResources().getString(R.string.dlg_input_result));
-            View viewInflated = LayoutInflater.from(BowlStat.getAppContext()).inflate(R.layout.popup_enter_integer, null, false);
+            View viewInflated = LayoutInflater.from(BowlStatActivity.getAppContext()).inflate(R.layout.popup_enter_integer, null, false);
             final EditText input = (EditText) viewInflated.findViewById(R.id.dlg_txt_integer);
             builder.setView(viewInflated);
             builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
                 dialog.dismiss();
                 dialogNumberInputResult = input.getText().toString();
-
                 addSessionResult(Integer.parseInt(dialogNumberInputResult));
+                btnAddResult.callOnClick();
             });
             builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.cancel());
 
@@ -175,13 +174,16 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
 
                 BowlingSessionResultViewAdapter(session.getResults());
         lvResults.setAdapter(resultViewAdapter);
-        lvResults.setLayoutManager(new
-
-                LinearLayoutManager(this));
+        lvResults.setLayoutManager(new LinearLayoutManager(this));
+        txtFirstBallAvg.setSelectAllOnFocus(true);
+        txtStrikes.setSelectAllOnFocus(true);
+        txtSpares.setSelectAllOnFocus(true);
+        txtSplits.setSelectAllOnFocus(true);
+        txtKillerShots.setSelectAllOnFocus(true);
     }
 
     private void loadMainActivity() {
-        Intent intent = new Intent(this, BowlStat.class);
+        Intent intent = new Intent(this, BowlStatActivity.class);
         intent.putExtra(IntentData.MAIN_ACTIVITY_OPEN_TAB_ID, IntentData.MAIN_ACTIVITY_DATA_TAB_ID);
         startActivity(intent);
     }

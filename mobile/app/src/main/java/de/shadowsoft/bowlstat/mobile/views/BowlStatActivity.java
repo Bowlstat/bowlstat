@@ -2,8 +2,6 @@ package de.shadowsoft.bowlstat.mobile.views;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -19,11 +17,11 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import de.shadowsoft.bowlstat.mobile.R;
 import de.shadowsoft.bowlstat.mobile.adapter.BowlingSessionDataViewAdapter;
+import de.shadowsoft.bowlstat.mobile.config.AppConfig;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
 import de.shadowsoft.bowlstat.mobile.data.BowlingDataSerializer;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
@@ -33,18 +31,19 @@ import de.shadowsoft.bowlstat.mobile.tools.IntentData;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowLog;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowRand;
 
-public class BowlStat extends AppCompatActivity {
+public class BowlStatActivity extends AppCompatActivity {
     private static Context context;
+    public static boolean DEV_MODE;
     private boolean dataInitialized;
     private BowlingSessionDataViewAdapter recyclerViewAdapter;
 
-    public BowlStat() {
+    public BowlStatActivity() {
         dataInitialized = false;
     }
 
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        BowlStat.context = getApplicationContext();
+        BowlStatActivity.context = getApplicationContext();
         Log.i(ShadowLog.LOG_TAG, "Application started");
         setContentView(R.layout.activity_main);
 
@@ -74,23 +73,25 @@ public class BowlStat extends AppCompatActivity {
         }
         if (BowlingData.getInstance().getSessions().isEmpty()) {
             List<BowlingSession> sessions = new ArrayList<>();
-            for (int i = 0; i < 52; i++) {
-                sessions.add(new BowlingSession(LocalDate.now().minusWeeks(i),
-                        ShadowRand.floatRand(1, 10, 1),
-                        ShadowRand.intRand(0, 30),
-                        ShadowRand.intRand(0, 30),
-                        ShadowRand.intRand(0, 30),
-                        ShadowRand.intRand(0, 30),
-                        new ArrayList<>(Arrays.asList(
-                                ShadowRand.intRand(80, 280),
-                                ShadowRand.intRand(80, 280),
-                                ShadowRand.intRand(80, 280),
-                                ShadowRand.intRand(80, 280),
-                                ShadowRand.intRand(80, 280),
-                                ShadowRand.intRand(80, 280),
-                                ShadowRand.intRand(80, 280)
-                        ))
-                ));
+            if (AppConfig.DEV_MODE) {
+                for (int i = 0; i < 52; i++) {
+                    sessions.add(new BowlingSession(LocalDate.now().minusWeeks(i),
+                            ShadowRand.floatRand(1, 10, 1),
+                            ShadowRand.intRand(0, 30),
+                            ShadowRand.intRand(0, 30),
+                            ShadowRand.intRand(0, 30),
+                            ShadowRand.intRand(0, 30),
+                            new ArrayList<>(Arrays.asList(
+                                    ShadowRand.intRand(80, 280),
+                                    ShadowRand.intRand(80, 280),
+                                    ShadowRand.intRand(80, 280),
+                                    ShadowRand.intRand(80, 280),
+                                    ShadowRand.intRand(80, 280),
+                                    ShadowRand.intRand(80, 280),
+                                    ShadowRand.intRand(80, 280)
+                            ))
+                    ));
+                }
             }
             try {
                 BowlingData.getInstance().addMultiple(sessions);
@@ -132,7 +133,7 @@ public class BowlStat extends AppCompatActivity {
     }
 
     public static Context getAppContext() {
-        return BowlStat.context;
+        return BowlStatActivity.context;
     }
 
 

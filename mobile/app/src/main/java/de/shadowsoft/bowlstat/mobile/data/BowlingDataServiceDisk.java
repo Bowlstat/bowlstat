@@ -8,23 +8,21 @@ import com.google.gson.reflect.TypeToken;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
+import de.shadowsoft.bowlstat.mobile.config.AppConfig;
 import de.shadowsoft.bowlstat.mobile.exception.DataLoadingException;
-import de.shadowsoft.bowlstat.mobile.views.BowlStat;
+import de.shadowsoft.bowlstat.mobile.views.BowlStatActivity;
 
 public class BowlingDataServiceDisk implements BowlingDataService {
 
     private static final String FILE_NAME = "./bowlstat.data";
+    private static final String FILE_NAME_DEV = "./bowlstat.dev.data";
     private Gson gson;
 
     public BowlingDataServiceDisk() {
@@ -38,8 +36,8 @@ public class BowlingDataServiceDisk implements BowlingDataService {
 
     @Override
     public void loadData() throws IOException, DataLoadingException {
-        File parent = BowlStat.getAppContext().getFilesDir();
-        File file = new File(parent, FILE_NAME);
+        File parent = BowlStatActivity.getAppContext().getFilesDir();
+        File file = new File(parent, AppConfig.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
         try (FileInputStream fis = new FileInputStream(file)) {
             int fileLength = (int) file.length();
             byte[] bytes = new byte[fileLength];
@@ -63,8 +61,8 @@ public class BowlingDataServiceDisk implements BowlingDataService {
     public void saveData() throws IOException {
         String json = gson.toJson(BowlingData.getInstance().getSessions());
 
-        File parent = BowlStat.getAppContext().getFilesDir();
-        File file = new File(parent, FILE_NAME);
+        File parent = BowlStatActivity.getAppContext().getFilesDir();
+        File file = new File(parent, AppConfig.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
 
         try (FileWriter writer = new FileWriter(file, false)) {
             writer.write(json);

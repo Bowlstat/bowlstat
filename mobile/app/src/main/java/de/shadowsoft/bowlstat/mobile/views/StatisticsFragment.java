@@ -126,6 +126,7 @@ public class StatisticsFragment extends Fragment {
 
         XAxis xAxis = chrtAvgPin.getXAxis();
         xAxis.setValueFormatter(new XAxisValueFormatter(labels));
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
 
         Description description = new Description();
         description.setText(getResources().getString(R.string.stat_chrt_avg_pin_description));

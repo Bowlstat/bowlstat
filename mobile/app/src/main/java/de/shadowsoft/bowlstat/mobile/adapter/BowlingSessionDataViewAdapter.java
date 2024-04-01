@@ -3,7 +3,6 @@ package de.shadowsoft.bowlstat.mobile.adapter;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,7 +22,7 @@ import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
 import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
 import de.shadowsoft.bowlstat.mobile.tools.IntentData;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
-import de.shadowsoft.bowlstat.mobile.views.BowlStat;
+import de.shadowsoft.bowlstat.mobile.views.BowlStatActivity;
 import de.shadowsoft.bowlstat.mobile.views.NewBowlingSessionActivity;
 
 public class BowlingSessionDataViewAdapter extends RecyclerView.Adapter<BowlingSessionDataViewAdapter.ViewHolder> {
@@ -48,8 +47,8 @@ public class BowlingSessionDataViewAdapter extends RecyclerView.Adapter<BowlingS
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BowlingSession session = bowlingSessions.get(position);
         holder.dateTextView.setText(session.getDate().toString());
-        holder.avgScoreView.setText(BowlStat.getAppContext().getResources().getString(R.string.li_bowling_session_avg, Math.round(session.getAverage())));
-        holder.gameCountView.setText(BowlStat.getAppContext().getResources().getString(R.string.li_bowling_session_game_count, session.getResults().size()));
+        holder.avgScoreView.setText(BowlStatActivity.getAppContext().getResources().getString(R.string.li_bowling_session_avg, Math.round(session.getAverage())));
+        holder.gameCountView.setText(BowlStatActivity.getAppContext().getResources().getString(R.string.li_bowling_session_game_count, session.getResults().size()));
         addEvents(holder, session);
 
     }
