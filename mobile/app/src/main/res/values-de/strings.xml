@@ -43,4 +43,6 @@
     <string name="stat_kpi_avg_killer_shot">Killer Shots: %f</string>
     <string name="stat_kpi_grand_total">Gesamt: %d</string>
     <string name="stat_kpi_total_games">Spiele: %d</string>
+    <string name="stat_chrt_avg_pin_description">Spieldurchschnitt</string>
+    <string name="stat_chrt_avg_pin_bar">Durchschnitt</string>
 </resources>

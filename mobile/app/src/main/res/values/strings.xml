@@ -42,4 +42,6 @@
     <string name="stat_kpi_avg_killer_shot">Killer shots: %.2f</string>
     <string name="stat_kpi_grand_total">Total Pin fall: %d</string>
     <string name="stat_kpi_total_games">Games: %d</string>
+    <string name="stat_chrt_avg_pin_description">Average game result</string>
+    <string name="stat_chrt_avg_pin_bar">Average</string>
 </resources>
