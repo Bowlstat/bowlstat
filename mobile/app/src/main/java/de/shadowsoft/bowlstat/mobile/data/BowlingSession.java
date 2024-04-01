@@ -35,6 +35,16 @@ public class BowlingSession implements Serializable {
         this.strikes = strikes;
     }
 
+    public void update(BowlingSession session) {
+        this.date = session.getDate();
+        this.firstBallAverage = session.getFirstBallAverage();
+        this.results = session.getResults();
+        this.splits = session.getSplits();
+        this.killerShots = session.getKillerShots();
+        this.spares = session.getSpares();
+        this.strikes = session.getStrikes();
+    }
+
     public String getId() {
         return id;
     }
@@ -102,4 +112,18 @@ public class BowlingSession implements Serializable {
     public int getGameCount() {
         return results.size();
     }
+
+    public int getTotalPinFall() {
+        int total = 0;
+        for (int i : results) {
+            total += i;
+        }
+        return total;
+    }
+
+    public float getAverage() {
+        return (float) getTotalPinFall() / getGameCount();
+    }
+
+
 }

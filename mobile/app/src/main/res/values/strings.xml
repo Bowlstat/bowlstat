@@ -20,4 +20,17 @@
     <string name="new_session_title">Bowling session</string>
     <string name="new_session_mode_lbl_edit">Editing session</string>
     <string name="new_session_mode_lbl_create">Creating new session</string>
+    <string name="dlg_input_result">Add result</string>
+    <string name="dlg_delete_session_title">Deleting Session</string>
+    <string name="dlg_delete_session_description">The following session is being deleted:\n\nDate: %s\nGames: %d\nTotal Pinfall: %d\nAverage: %d\n</string>
+    <string name="dlg_delete_result_title">Deleting result</string>
+    <string name="dlg_delete_result_description">Are you sure, you want to delete this result: %d</string>
+    <string name="err_new_session_save_title">Saving session failed</string>
+    <string name="dlg_discard_changes_title">Discard?</string>
+    <string name="dlg_discard_changes_description">All changes you have made will be discarded!</string>
+    <string name="err_unable_to_persist_data_title">Saving failed!</string>
+    <string name="err_unable_to_persist_data_description">Data could not be saved on the device. Once you exit the app, the changes will disappear!</string>
+    <string name="err_new_session_save_description">Unable to save session. The following error occured: %s</string>
+    <string name="err_load_data_title">Unable to load data!</string>
+    <string name="err_load_data_description">Data could not be loaded from local storage! Error was: %s</string>
 </resources>

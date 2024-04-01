@@ -21,4 +21,17 @@
     <string name="new_session_title">Bowling Session</string>
     <string name="new_session_mode_lbl_edit">Session bearbeiten</string>
     <string name="new_session_mode_lbl_create">Erstelle neue Session</string>
+    <string name="dlg_input_result">Ergebnis hinzufuegen</string>
+    <string name="dlg_delete_session_title">Loesche Session</string>
+    <string name="dlg_delete_session_description">Die folgende Session wird geloescht:\n\nDatum: %s\nSpiele: %d\nGesamt Punktzahl: %d\nDurchschnitt: %d\n</string>
+    <string name="dlg_delete_result_title">Ergebnis loeschen</string>
+    <string name="dlg_delete_result_description">Soll dieses Ergebnis wirklich geloescht werden: %d</string>
+    <string name="err_new_session_save_title">Fehler beim Speichern der Session</string>
+    <string name="dlg_discard_changes_title">Verwerfen?</string>
+    <string name="dlg_discard_changes_description">Alle Aenderungen werden verworfen!</string>
+    <string name="err_unable_to_persist_data_title">Speichern fehlgeschlagen!</string>
+    <string name="err_unable_to_persist_data_description">Daten konnten nicht gespeichert werden. Wenn die App beendet wird, gehen die Aenderungen verloren.</string>
+    <string name="err_new_session_save_description">Die Session konnte nicht gespeichert werden. Folgender Fehler ist aufgetreten: %s</string>
+    <string name="err_load_data_title">Daten konnten nicht geladen werden!</string>
+    <string name="err_load_data_description">Daten konnten nicht aus dem lokalen Speicher geladen werden. Fehler: %s</string>
 </resources>

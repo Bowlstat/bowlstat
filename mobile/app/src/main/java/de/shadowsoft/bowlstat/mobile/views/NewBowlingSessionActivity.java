@@ -1,28 +1,40 @@
 package de.shadowsoft.bowlstat.mobile.views;
 
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.DatePicker;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
 import java.util.Calendar;
 
 import de.shadowsoft.bowlstat.mobile.R;
+import de.shadowsoft.bowlstat.mobile.adapter.BowlingSessionResultViewAdapter;
+import de.shadowsoft.bowlstat.mobile.data.BowlingData;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
+import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
+import de.shadowsoft.bowlstat.mobile.tools.IntentData;
+import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
+import de.shadowsoft.bowlstat.mobile.tools.ShadowLog;
 
 public class NewBowlingSessionActivity extends AppCompatActivity {
-    final Calendar myCalendar = Calendar.getInstance();
+    final Calendar selectedDate = Calendar.getInstance();
     private TextView lblMode;
     private TextView uuid;
     private EditText txtDate;
@@ -31,26 +43,40 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
     private EditText txtSpares;
     private EditText txtSplits;
     private EditText txtKillerShots;
+    private ImageButton btnAddResult;
+
+    private Button btnSave;
+    private Button btnCancel;
+
+    private String dialogNumberInputResult;
     private RecyclerView lvResults;
     private LocalDate localDate;
+
+    private BowlingSession session;
+
+    private boolean isEdit;
+
+    private BowlingSessionResultViewAdapter resultViewAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_new_bowling_session);
-        BowlingSession session = (BowlingSession) getIntent().getSerializableExtra("sessionData");
-
-        txtDate = findViewById(R.id.newSession_txtDate);
-        lblMode = findViewById(R.id.newSession_lblMode);
-        uuid = findViewById(R.id.newSession_lblId);
-        txtFirstBallAvg = findViewById(R.id.newSession_floatFirstBallAvg);
-        txtStrikes = findViewById(R.id.newSession_intStrikes);
-        txtSpares = findViewById(R.id.newSession_intSpares);
-        txtSplits = findViewById(R.id.newSession_intSplits);
-        txtKillerShots = findViewById(R.id.newSession_intKillerShots);
-        lvResults = findViewById(R.id.newSession_lvResults);
+        session = (BowlingSession) getIntent().getSerializableExtra(IntentData.SESSION_DATA);
         if (session == null) {
             session = new BowlingSession();
+            isEdit = false;
+        } else {
+            isEdit = true;
+        }
+        assignViews();
+        prepopulateInputFields();
+        updateLabel();
+        setListeners();
+
+    }
+
+    private void prepopulateInputFields() {
+        if (!isEdit) {
             lblMode.setText(R.string.new_session_mode_lbl_create);
         } else {
             lblMode.setText(R.string.new_session_mode_lbl_edit);
@@ -63,31 +89,125 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
         txtSplits.setText(String.valueOf(session.getSplits()));
         txtKillerShots.setText(String.valueOf(session.getKillerShots()));
         updateLabel();
+    }
+
+    private void assignViews() {
+        setContentView(R.layout.activity_new_bowling_session);
+        txtDate = findViewById(R.id.newSession_txtDate);
+        lblMode = findViewById(R.id.newSession_lblMode);
+        uuid = findViewById(R.id.newSession_lblId);
+        txtFirstBallAvg = findViewById(R.id.newSession_floatFirstBallAvg);
+        txtStrikes = findViewById(R.id.newSession_intStrikes);
+        txtSpares = findViewById(R.id.newSession_intSpares);
+        txtSplits = findViewById(R.id.newSession_intSplits);
+        txtKillerShots = findViewById(R.id.newSession_intKillerShots);
+        lvResults = findViewById(R.id.newSession_lvResults);
+        btnAddResult = findViewById(R.id.newSession_btnAddResult);
+        btnSave = findViewById(R.id.newSession_btnSave);
+        btnCancel = findViewById(R.id.newSession_btnCancel);
+    }
+
+    private void setListeners() {
+        txtDate.setOnClickListener(view -> new DatePickerDialog(NewBowlingSessionActivity.this, prepareCalendarPopup(), selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH)).show());
+        final Context context = this;
 
 
-        DatePickerDialog.OnDateSetListener date = new DatePickerDialog.OnDateSetListener() {
-            @Override
-            public void onDateSet(DatePicker view, int year, int month, int day) {
-                myCalendar.set(Calendar.YEAR, year);
-                myCalendar.set(Calendar.MONTH, month);
-                myCalendar.set(Calendar.DAY_OF_MONTH, day);
-                localDate = Instant.ofEpochMilli(myCalendar.getTime().getTime())
-                        .atZone(ZoneId.systemDefault())
-                        .toLocalDate();
-                updateLabel();
+        btnSave.setOnClickListener(v -> {
+            try {
+                session.setDate(localDate);
+                session.setFirstBallAverage(Float.parseFloat(txtFirstBallAvg.getText().toString()));
+                session.setSplits(Integer.parseInt(txtSplits.getText().toString()));
+                session.setKillerShots(Integer.parseInt(txtKillerShots.getText().toString()));
+                session.setSpares(Integer.parseInt(txtSpares.getText().toString()));
+                session.setStrikes(Integer.parseInt(txtStrikes.getText().toString()));
+            } catch (Exception e) {
+                Log.e(ShadowLog.LOG_TAG, "Unable to save session!\n" + e.getMessage());
+                new ErrorBox(
+                        getResources().getString(R.string.err_new_session_save_title),
+                        getResources().getString(R.string.err_new_session_save_description, e.getMessage()),
+                        context
+                ).show();
             }
-        };
-        txtDate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                new DatePickerDialog(NewBowlingSessionActivity.this, date, myCalendar.get(Calendar.YEAR), myCalendar.get(Calendar.MONTH), myCalendar.get(Calendar.DAY_OF_MONTH)).show();
+
+            try {
+                BowlingData.getInstance().saveSession(session);
+            } catch (Exception e) {
+                new ErrorBox(
+                        getResources().getString(R.string.err_new_session_save_title),
+                        getResources().getString(R.string.err_new_session_save_description, e.getMessage()),
+                        context
+                ).show();
             }
+            loadMainActivity();
+
         });
+        btnCancel.setOnClickListener(v -> {
+            AlertDialog.Builder alert = new AlertDialog.Builder(context);
+            alert.setTitle(context.getResources().getString(R.string.dlg_discard_changes_title));
+            alert.setMessage(context.getResources().getString(R.string.dlg_discard_changes_description));
+            alert.setPositiveButton(android.R.string.ok, (dialog, whichButton) -> loadMainActivity());
+            alert.setNegativeButton(android.R.string.cancel, (dialog, whichButton) -> {
+            });
+            alert.show();
+
+        });
+
+        btnAddResult.setOnClickListener(view ->
+
+        {
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            builder.setTitle(getResources().getString(R.string.dlg_input_result));
+            View viewInflated = LayoutInflater.from(BowlStat.getAppContext()).inflate(R.layout.popup_enter_integer, null, false);
+            final EditText input = (EditText) viewInflated.findViewById(R.id.dlg_txt_integer);
+            builder.setView(viewInflated);
+            builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                dialog.dismiss();
+                dialogNumberInputResult = input.getText().toString();
+
+                addSessionResult(Integer.parseInt(dialogNumberInputResult));
+            });
+            builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.cancel());
+
+            builder.show();
+        });
+
+        resultViewAdapter = new
+
+                BowlingSessionResultViewAdapter(session.getResults());
+        lvResults.setAdapter(resultViewAdapter);
+        lvResults.setLayoutManager(new
+
+                LinearLayoutManager(this));
+    }
+
+    private void loadMainActivity() {
+        Intent intent = new Intent(this, BowlStat.class);
+        intent.putExtra(IntentData.MAIN_ACTIVITY_OPEN_TAB_ID, IntentData.MAIN_ACTIVITY_DATA_TAB_ID);
+        startActivity(intent);
+    }
+
+    @NonNull
+    private DatePickerDialog.OnDateSetListener prepareCalendarPopup() {
+        DatePickerDialog.OnDateSetListener date = (view, year, month, day) -> {
+            selectedDate.set(Calendar.YEAR, year);
+            selectedDate.set(Calendar.MONTH, month);
+            selectedDate.set(Calendar.DAY_OF_MONTH, day);
+            localDate = Instant.ofEpochMilli(selectedDate.getTime().getTime())
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+            updateLabel();
+        };
+        return date;
     }
 
     private void updateLabel() {
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT);
-        txtDate.setText(localDate.format(dateFormatter));
+
+        txtDate.setText(localDate.format(ShadowDateFormatter.format()));
+    }
+
+    private void addSessionResult(int result) {
+        session.getResults().add(result);
+        resultViewAdapter.notifyDataSetChanged();
     }
 }
 

@@ -15,6 +15,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,49 +27,25 @@ import de.shadowsoft.bowlstat.mobile.adapter.BowlingSessionDataViewAdapter;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
 import de.shadowsoft.bowlstat.mobile.data.BowlingDataSerializer;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
+import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
+import de.shadowsoft.bowlstat.mobile.exception.DataLoadingException;
+import de.shadowsoft.bowlstat.mobile.tools.IntentData;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowLog;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowRand;
 
 public class BowlStat extends AppCompatActivity {
     private static Context context;
+    private boolean dataInitialized;
     private BowlingSessionDataViewAdapter recyclerViewAdapter;
+
+    public BowlStat() {
+        dataInitialized = false;
+    }
 
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         BowlStat.context = getApplicationContext();
         Log.i(ShadowLog.LOG_TAG, "Application started");
-        BowlingDataSerializer bds = new BowlingDataSerializer();
-        if (!bds.loadData()) {
-            if (BowlingData.getInstance().getSessions().isEmpty()) {
-                List<BowlingSession> sessions = new ArrayList<>();
-                for (int i = 0; i < 52; i++) {
-                    sessions.add(new BowlingSession(LocalDate.now().minusWeeks(i),
-                            ShadowRand.floatRand(1, 10, 1),
-                            ShadowRand.intRand(0, 30),
-                            ShadowRand.intRand(0, 30),
-                            ShadowRand.intRand(0, 30),
-                            ShadowRand.intRand(0, 30),
-                            new ArrayList<>(Arrays.asList(
-                                    ShadowRand.intRand(80, 280),
-                                    ShadowRand.intRand(80, 280),
-                                    ShadowRand.intRand(80, 280),
-                                    ShadowRand.intRand(80, 280),
-                                    ShadowRand.intRand(80, 280),
-                                    ShadowRand.intRand(80, 280),
-                                    ShadowRand.intRand(80, 280)
-                            ))
-                    ));
-                }
-                BowlingData.getInstance().getSessions().addAll(sessions);
-                BowlingData.getInstance().getSessions().sort((o1, o2) -> o2.getDate().compareTo(o1.getDate()));
-                try {
-//                    bds.saveData();
-                } catch (Exception e) {
-                    Log.e(ShadowLog.LOG_TAG, "Unable to save data: " + e.getMessage());
-                    e.printStackTrace();
-                }
-            }
-        }
         setContentView(R.layout.activity_main);
 
         ViewPager2 viewPager = findViewById(R.id.viewPager);
@@ -80,6 +57,77 @@ public class BowlStat extends AppCompatActivity {
 
         TabLayout tabLayout = findViewById(R.id.tabLayout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, i) -> tab.setText(tabTitles.get(i))).attach();
+
+    }
+
+    private void initializeData() {
+        BowlingDataSerializer bds = new BowlingDataSerializer();
+        try {
+            bds.loadData();
+        } catch (DataLoadingException | IOException e) {
+            new ErrorBox(
+                    getResources().getString(R.string.err_load_data_title),
+                    getResources().getString(R.string.err_load_data_description, e.getMessage()),
+                    this
+            ).show();
+            e.printStackTrace();
+        }
+        if (BowlingData.getInstance().getSessions().isEmpty()) {
+            List<BowlingSession> sessions = new ArrayList<>();
+            for (int i = 0; i < 52; i++) {
+                sessions.add(new BowlingSession(LocalDate.now().minusWeeks(i),
+                        ShadowRand.floatRand(1, 10, 1),
+                        ShadowRand.intRand(0, 30),
+                        ShadowRand.intRand(0, 30),
+                        ShadowRand.intRand(0, 30),
+                        ShadowRand.intRand(0, 30),
+                        new ArrayList<>(Arrays.asList(
+                                ShadowRand.intRand(80, 280),
+                                ShadowRand.intRand(80, 280),
+                                ShadowRand.intRand(80, 280),
+                                ShadowRand.intRand(80, 280),
+                                ShadowRand.intRand(80, 280),
+                                ShadowRand.intRand(80, 280),
+                                ShadowRand.intRand(80, 280)
+                        ))
+                ));
+            }
+            try {
+                BowlingData.getInstance().addMultiple(sessions);
+            } catch (IOException e) {
+                new ErrorBox(
+                        getResources().getString(R.string.err_new_session_save_title),
+                        getResources().getString(R.string.err_new_session_save_description, e.getMessage()),
+                        context
+                ).show();
+            }
+            try {
+                bds.saveData();
+            } catch (Exception e) {
+                Log.e(ShadowLog.LOG_TAG, "Unable to save data: " + e.getMessage());
+                e.printStackTrace();
+            }
+
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!dataInitialized) {
+            initializeData();
+            dataInitialized = true;
+        }
+        String openTab = (String) getIntent().getSerializableExtra(IntentData.MAIN_ACTIVITY_OPEN_TAB_ID);
+        int tabToOpen = 0;
+        if (openTab != null) {
+            tabToOpen = Integer.parseInt(openTab);
+        }
+        ViewPager2 viewPager = findViewById(R.id.viewPager);
+        viewPager.setCurrentItem(tabToOpen);
+        if (recyclerViewAdapter != null) {
+            recyclerViewAdapter.notifyDataSetChanged();
+        }
 
     }
 
