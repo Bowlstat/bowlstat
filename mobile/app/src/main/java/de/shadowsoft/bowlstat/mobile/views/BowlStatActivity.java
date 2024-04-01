@@ -6,6 +6,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
@@ -55,6 +56,8 @@ public class BowlStatActivity extends AppCompatActivity {
 
 
         TabLayout tabLayout = findViewById(R.id.tabLayout);
+        tabLayout.setTabTextColors(ContextCompat.getColor(this, R.color.orange_100), ContextCompat.getColor(this, R.color.orange_600));
+
         new TabLayoutMediator(tabLayout, viewPager, (tab, i) -> tab.setText(tabTitles.get(i))).attach();
 
     }
