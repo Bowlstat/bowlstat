@@ -44,4 +44,6 @@
     <string name="stat_kpi_total_games">Games: %d</string>
     <string name="stat_chrt_avg_pin_description">Average game result</string>
     <string name="stat_chrt_avg_pin_bar">Average</string>
+    <string name="err_invalid_input">Invalid input</string>
+    <string name="err_is_not_a_number">\"%s\" is not an integer</string>
 </resources>

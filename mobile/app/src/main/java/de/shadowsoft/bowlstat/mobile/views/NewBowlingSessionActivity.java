@@ -71,7 +71,6 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
         prepopulateInputFields();
         updateLabel();
         setListeners();
-
     }
 
     private void prepopulateInputFields() {
@@ -161,12 +160,27 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
             builder.setView(viewInflated);
             builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
                 dialog.dismiss();
-                dialogNumberInputResult = input.getText().toString();
-                addSessionResult(Integer.parseInt(dialogNumberInputResult));
-                btnAddResult.callOnClick();
+                try {
+                    dialogNumberInputResult = input.getText().toString();
+                    try {
+                        addSessionResult(Integer.parseInt(dialogNumberInputResult));
+                        btnAddResult.callOnClick();
+                    } catch (NumberFormatException nfe) {
+                        if (!dialogNumberInputResult.isEmpty()) {
+                            ErrorBox eb = new ErrorBox(getString(R.string.err_invalid_input),
+                                    getString(R.string.err_is_not_a_number, dialogNumberInputResult),
+                                    context);
+                            eb.show();
+                            btnAddResult.callOnClick();
+                        } else {
+                            // Do nothing. Nothing was entered. User obviously intended to close the Dialog with "OK" Button.
+                        }
+                    }
+                } catch (NullPointerException npe) {
+                    // Do nothing. Nothing was entered. User obviously intended to close the Dialog with "OK" Button.
+                }
             });
             builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.cancel());
-
             builder.show();
         });
 
