@@ -250,7 +250,7 @@ public class StatisticsFragment extends Fragment {
 
         sessionList = new ArrayList<>();
         for (BowlingSession session : BowlingData.getInstance().getSessions()) {
-            if (session.getDate().isAfter(dateFrom) && session.getDate().isBefore(dateTo)) {
+            if (session.getDate().isAfter(dateFrom.minusDays(1)) && session.getDate().isBefore(dateTo.plusDays(1))) {
                 totalPinFall += session.getTotalPinFall();
                 totalGames += session.getGameCount();
                 totalStrikes += session.getStrikes();
