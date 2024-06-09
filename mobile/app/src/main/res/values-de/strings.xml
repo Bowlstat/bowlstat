@@ -47,4 +47,23 @@
     <string name="stat_chrt_avg_pin_bar">Durchschnitt</string>
     <string name="err_invalid_input">Ungueltige Eingabe</string>
     <string name="err_is_not_a_number">\"%s\" ist keine Ganzzahl</string>
+    <string name="mnu_main_settings">Einstellungen...</string>
+    <string name="settings_btn_apply">Anwenden</string>
+    <string name="settings_btn_cancel">Abbrechen</string>
+    <string name="settings_btn_export">Exportieren</string>
+    <string name="settings_lbl_theme">Theme</string>
+    <string name="settings_lbl_locale">Datums- und Zahlenformat</string>
+    <string name="item_theme_light">Hell</string>
+    <string name="item_theme_dark">Dunkel</string>
+    <string name="item_theme_system">Systemeinstellung</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="toast_press_back_again_to_quit">Nochmal auf [ZURUECK] tippen um die App zu beenden.</string>
+    <string name="settings_lbl_firstDayOfWeek">1. Tag der Woche</string>
+    <string name="lbl_monday">Montag</string>
+    <string name="lbl_tuesday">Dienstag</string>
+    <string name="lbl_wednesday">Mittwoch</string>
+    <string name="lbl_thursday">Donnerstag</string>
+    <string name="lbl_friday">Freitag</string>
+    <string name="lbl_saturday">Samstag</string>
+    <string name="lbl_sunday">Sonntag</string>
 </resources>

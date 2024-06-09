@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -37,7 +38,6 @@ public class DataFragment extends Fragment {
         View view = inflater.inflate(R.layout.fm_data, container, false);
         Button btnAddNewSession = view.findViewById(R.id.tabData_btnAddNewSession);
         btnAddNewSession.setOnClickListener(v -> openNewBowlingSessionActivity());
-
         return view;
     }
 

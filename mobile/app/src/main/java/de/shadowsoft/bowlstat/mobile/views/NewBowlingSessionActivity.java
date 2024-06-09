@@ -13,6 +13,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -32,7 +33,7 @@ import de.shadowsoft.bowlstat.mobile.tools.IntentData;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowLog;
 
-public class NewBowlingSessionActivity extends AppCompatActivity {
+public class NewBowlingSessionActivity extends BowlStatBaseActivity {
     final Calendar selectedDate = Calendar.getInstance();
     private TextView lblMode;
     private TextView uuid;
@@ -55,11 +56,14 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
 
     private boolean isEdit;
 
+    private Context context;
+
     private BowlingSessionResultViewAdapter resultViewAdapter;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        context = this;
         session = (BowlingSession) getIntent().getSerializableExtra(IntentData.SESSION_DATA);
         if (session == null) {
             session = new BowlingSession();
@@ -71,6 +75,7 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
         prepopulateInputFields();
         updateLabel();
         setListeners();
+        setOnBackBehaviour();
     }
 
     private void prepopulateInputFields() {
@@ -224,6 +229,26 @@ public class NewBowlingSessionActivity extends AppCompatActivity {
     private void addSessionResult(int result) {
         session.getResults().add(result);
         resultViewAdapter.notifyDataSetChanged();
+    }
+
+    private void setOnBackBehaviour() {
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                alertAndDismiss();
+            }
+        });
+    }
+
+    private void alertAndDismiss() {
+        AlertDialog.Builder alert = new AlertDialog.Builder(context);
+        alert.setTitle(getString(R.string.dlg_discard_changes_title));
+        alert.setMessage(getString(R.string.dlg_discard_changes_description));
+        alert.setPositiveButton(android.R.string.ok, (dialog, whichButton) -> loadMainActivity());
+        alert.setNegativeButton(android.R.string.cancel, (dialog, whichButton) -> {
+        });
+        alert.show();
     }
 }
 

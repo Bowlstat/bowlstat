@@ -13,6 +13,7 @@ public class BowlingSession implements Serializable {
     private float firstBallAverage;
     private List<Integer> results;
 
+    private int openFrames;
     private int splits;
     private int killerShots;
     private int spares;
@@ -22,9 +23,10 @@ public class BowlingSession implements Serializable {
         id = UUID.randomUUID().toString();
         results = new ArrayList<>();
         date = LocalDate.now();
+        openFrames = -1;
     }
 
-    public BowlingSession(LocalDate date, float firstBallAverage, int splits, int killerShots, int spares, int strikes, List<Integer> results) {
+    public BowlingSession(LocalDate date, float firstBallAverage, int openFrames, int splits, int killerShots, int spares, int strikes, List<Integer> results) {
         this();
         this.date = date;
         this.firstBallAverage = firstBallAverage;
@@ -33,6 +35,7 @@ public class BowlingSession implements Serializable {
         this.killerShots = killerShots;
         this.spares = spares;
         this.strikes = strikes;
+        this.openFrames = openFrames;
     }
 
     public void update(BowlingSession session) {
@@ -43,6 +46,7 @@ public class BowlingSession implements Serializable {
         this.killerShots = session.getKillerShots();
         this.spares = session.getSpares();
         this.strikes = session.getStrikes();
+        this.openFrames = session.getOpenFrames();
     }
 
     public String getId() {
@@ -111,6 +115,14 @@ public class BowlingSession implements Serializable {
 
     public int getGameCount() {
         return results.size();
+    }
+
+    public int getOpenFrames() {
+        return openFrames;
+    }
+
+    public void setOpenFrames(int openFrames) {
+        this.openFrames = openFrames;
     }
 
     public int getTotalPinFall() {

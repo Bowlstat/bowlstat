@@ -33,13 +33,17 @@ import java.util.Calendar;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import de.shadowsoft.bowlstat.mobile.R;
+import de.shadowsoft.bowlstat.mobile.config.AppConfig;
+import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
 
 public class StatisticsFragment extends Fragment {
+
 
     private final Calendar calendar;
     private FrameLayout ctnAvgPing;
@@ -62,10 +66,12 @@ public class StatisticsFragment extends Fragment {
     private TextView lblGrandTotal;
     private TextView lblTotalGames;
     private Button btnApply;
+    private long lastBackPressed;
 
 
     public StatisticsFragment() {
         calendar = Calendar.getInstance();
+        calendar.setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
     }
 
     @Nullable
@@ -94,13 +100,17 @@ public class StatisticsFragment extends Fragment {
         txtDateFrom = rootView.findViewById(R.id.tabStat_txtDateRangeFrom);
         txtDateTo = rootView.findViewById(R.id.tabStat_txtDateRangeTo);
         btnApply = rootView.findViewById(R.id.tabStat_btnDateRangeApply);
+        DatePickerDialog datePickerFrom = new DatePickerDialog(rootView.getContext(), prepareCalendarPopup(DateModifier.DATE_FROM), calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
+        datePickerFrom.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
+        DatePickerDialog datePickerTo = new DatePickerDialog(rootView.getContext(), prepareCalendarPopup(DateModifier.DATE_TO), calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
+        datePickerTo.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
         txtDateFrom.setOnClickListener(view -> {
             calendar.setTime(Date.from(dateFrom.atStartOfDay(ZoneId.systemDefault()).toInstant()));
-            new DatePickerDialog(rootView.getContext(), prepareCalendarPopup(DateModifier.DATE_FROM), calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+            datePickerFrom.show();
         });
         txtDateTo.setOnClickListener(view -> {
             calendar.setTime(Date.from(dateTo.atStartOfDay(ZoneId.systemDefault()).toInstant()));
-            new DatePickerDialog(rootView.getContext(), prepareCalendarPopup(DateModifier.DATE_TO), calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+            datePickerTo.show();
         });
         btnApply.setOnClickListener(v -> {
             updateStats();
@@ -133,8 +143,7 @@ public class StatisticsFragment extends Fragment {
         description.setTextSize(10f);
         chrtAvgPin.setDescription(description);
 
-        int nightModeFlags = getResources().getConfiguration().uiMode &
-                Configuration.UI_MODE_NIGHT_MASK;
+        int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         switch (nightModeFlags) {
             case Configuration.UI_MODE_NIGHT_YES:
                 setChartColorsForDarkMode(chrtAvgPin);
@@ -156,14 +165,10 @@ public class StatisticsFragment extends Fragment {
             calendar.set(Calendar.DAY_OF_MONTH, day);
             switch (modifier) {
                 case DATE_TO:
-                    dateTo = Instant.ofEpochMilli(calendar.getTime().getTime())
-                            .atZone(ZoneId.systemDefault())
-                            .toLocalDate();
+                    dateTo = Instant.ofEpochMilli(calendar.getTime().getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
                     break;
                 case DATE_FROM:
-                    dateFrom = Instant.ofEpochMilli(calendar.getTime().getTime())
-                            .atZone(ZoneId.systemDefault())
-                            .toLocalDate();
+                    dateFrom = Instant.ofEpochMilli(calendar.getTime().getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
                     break;
             }
             updateLabel();
@@ -279,7 +284,6 @@ public class StatisticsFragment extends Fragment {
     }
 
     enum DateModifier {
-        DATE_TO,
-        DATE_FROM
+        DATE_TO, DATE_FROM
     }
 }

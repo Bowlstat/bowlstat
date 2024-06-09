@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import de.shadowsoft.bowlstat.mobile.config.AppConfig;
+import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.exception.DataLoadingException;
 import de.shadowsoft.bowlstat.mobile.views.BowlStatActivity;
 
@@ -37,7 +37,7 @@ public class BowlingDataServiceDisk implements BowlingDataService {
     @Override
     public void loadData() throws IOException, DataLoadingException {
         File parent = BowlStatActivity.getAppContext().getFilesDir();
-        File file = new File(parent, AppConfig.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
+        File file = new File(parent, AppConfigService.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
         try (FileInputStream fis = new FileInputStream(file)) {
             int fileLength = (int) file.length();
             byte[] bytes = new byte[fileLength];
@@ -62,7 +62,7 @@ public class BowlingDataServiceDisk implements BowlingDataService {
         String json = gson.toJson(BowlingData.getInstance().getSessions());
 
         File parent = BowlStatActivity.getAppContext().getFilesDir();
-        File file = new File(parent, AppConfig.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
+        File file = new File(parent, AppConfigService.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
 
         try (FileWriter writer = new FileWriter(file, false)) {
             writer.write(json);
