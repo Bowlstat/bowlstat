@@ -115,7 +115,7 @@
                 android:text="Avg Strike"
                 app:layout_constraintEnd_toStartOf="@+id/tabStat_lblAvgSpare"
                 app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgFirstBall"
-                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgFirstBall" />
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgOpenFrames" />
 
             <TextView
                 android:id="@+id/tabStat_lblAvgSpare"
@@ -183,6 +183,18 @@
                 app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgKillerShot"
                 app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgKillerShot"
                 app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgKillerShot" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgOpenFrames"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="8dp"
+                android:text="AvgOpenFrames"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgFirstBall" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 

@@ -26,6 +26,7 @@ import java.util.Calendar;
 
 import de.shadowsoft.bowlstat.mobile.R;
 import de.shadowsoft.bowlstat.mobile.adapter.BowlingSessionResultViewAdapter;
+import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
 import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
@@ -43,6 +44,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
     private EditText txtSpares;
     private EditText txtSplits;
     private EditText txtKillerShots;
+    private EditText txtOpenFrames;
     private ImageButton btnAddResult;
 
     private Button btnSave;
@@ -87,6 +89,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
         localDate = session.getDate();
         uuid.setText(session.getId());
         txtFirstBallAvg.setText(String.valueOf(session.getFirstBallAverage()));
+        txtOpenFrames.setText(String.valueOf(session.getOpenFrames()));
         txtStrikes.setText(String.valueOf(session.getStrikes()));
         txtSpares.setText(String.valueOf(session.getSpares()));
         txtSplits.setText(String.valueOf(session.getSplits()));
@@ -100,6 +103,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
         lblMode = findViewById(R.id.newSession_lblMode);
         uuid = findViewById(R.id.newSession_lblId);
         txtFirstBallAvg = findViewById(R.id.newSession_floatFirstBallAvg);
+        txtOpenFrames = findViewById(R.id.newSession_intOpenFrames);
         txtStrikes = findViewById(R.id.newSession_intStrikes);
         txtSpares = findViewById(R.id.newSession_intSpares);
         txtSplits = findViewById(R.id.newSession_intSplits);
@@ -111,7 +115,11 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
     }
 
     private void setListeners() {
-        txtDate.setOnClickListener(view -> new DatePickerDialog(NewBowlingSessionActivity.this, prepareCalendarPopup(), selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH)).show());
+        txtDate.setOnClickListener(view -> {
+            DatePickerDialog dpd = new DatePickerDialog(NewBowlingSessionActivity.this, prepareCalendarPopup(), selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH));
+            dpd.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
+            dpd.show();
+        });
         final Context context = this;
 
 
@@ -119,6 +127,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
             try {
                 session.setDate(localDate);
                 session.setFirstBallAverage(Float.parseFloat(txtFirstBallAvg.getText().toString()));
+                session.setOpenFrames(Integer.parseInt(txtOpenFrames.getText().toString()));
                 session.setSplits(Integer.parseInt(txtSplits.getText().toString()));
                 session.setKillerShots(Integer.parseInt(txtKillerShots.getText().toString()));
                 session.setSpares(Integer.parseInt(txtSpares.getText().toString()));
@@ -195,6 +204,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
         lvResults.setAdapter(resultViewAdapter);
         lvResults.setLayoutManager(new LinearLayoutManager(this));
         txtFirstBallAvg.setSelectAllOnFocus(true);
+        txtOpenFrames.setSelectAllOnFocus(true);
         txtStrikes.setSelectAllOnFocus(true);
         txtSpares.setSelectAllOnFocus(true);
         txtSplits.setSelectAllOnFocus(true);

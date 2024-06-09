@@ -65,6 +65,7 @@ public class StatisticsFragment extends Fragment {
     private TextView lblAvgKillerShots;
     private TextView lblGrandTotal;
     private TextView lblTotalGames;
+    private TextView lblOpenFrames;
     private Button btnApply;
     private long lastBackPressed;
 
@@ -90,6 +91,7 @@ public class StatisticsFragment extends Fragment {
     private void initializeView(View rootView) {
         ctnAvgPing = rootView.findViewById(R.id.tabStat_chrtAvgPin);
         lblAvgPin = rootView.findViewById(R.id.tabStat_lblAvgPin);
+        lblOpenFrames = rootView.findViewById(R.id.tabStat_lblAvgOpenFrames);
         lblAvgFirstBall = rootView.findViewById(R.id.tabStat_lblAvgFirstBall);
         lblAvgSpares = rootView.findViewById(R.id.tabStat_lblAvgSpare);
         lblAvgStrikes = rootView.findViewById(R.id.tabStat_lblAvgStrike);
@@ -240,23 +242,26 @@ public class StatisticsFragment extends Fragment {
     private void updateStats() {
 
         int totalPinFall = 0;
+        int totalOpenFrames = 0;
         int totalGames = 0;
         int totalStrikes = 0;
         int totalSpares = 0;
         int totalSplits = 0;
         int totalKillerShots = 0;
         float totalFirstBallAvg = 0;
+        float avgOpenFrames = 0;
         float avgPin = 0;
         float avgSpare = 0;
         float avgStrike = 0;
         float avgSplit = 0;
-        float avgKillerShot = 0;
+        float percentKillerShot = 0;
         float avgFirstBall = 0;
 
         sessionList = new ArrayList<>();
         for (BowlingSession session : BowlingData.getInstance().getSessions()) {
             if (session.getDate().isAfter(dateFrom.minusDays(1)) && session.getDate().isBefore(dateTo.plusDays(1))) {
                 totalPinFall += session.getTotalPinFall();
+                totalOpenFrames += session.getOpenFrames();
                 totalGames += session.getGameCount();
                 totalStrikes += session.getStrikes();
                 totalSpares += session.getSpares();
@@ -264,10 +269,11 @@ public class StatisticsFragment extends Fragment {
                 totalKillerShots += session.getKillerShots();
                 totalFirstBallAvg += session.getFirstBallAverage();
                 avgPin = (float) totalPinFall / (float) totalGames;
+                avgOpenFrames = (float) totalOpenFrames / (float) totalGames;
                 avgSpare = (float) totalSpares / (float) totalGames;
                 avgStrike = (float) totalStrikes / (float) totalGames;
                 avgSplit = (float) totalSplits / (float) totalGames;
-                avgKillerShot = (float) totalKillerShots / (float) totalGames;
+                percentKillerShot = ((float) totalKillerShots / (float) totalSplits) * 100;
                 sessionList.add(session);
             }
         }
@@ -275,10 +281,11 @@ public class StatisticsFragment extends Fragment {
         avgFirstBall = totalFirstBallAvg / (float) sessionList.size();
         lblAvgPin.setText(getResources().getString(R.string.stat_kpi_avg_pin, Math.round(avgPin)));
         lblAvgFirstBall.setText(getResources().getString(R.string.stat_kpi_avg_first_ball, avgFirstBall));
-        lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, avgStrike));
-        lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, avgSpare));
-        lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, avgSplit));
-        lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, avgKillerShot));
+        lblOpenFrames.setText(getResources().getString(R.string.stat_kpi_avg_open_frames, totalOpenFrames, avgOpenFrames));
+        lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, totalStrikes, avgStrike));
+        lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, totalSpares, avgSpare));
+        lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, totalSplits, avgSplit));
+        lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, totalKillerShots, percentKillerShot));
         lblGrandTotal.setText(getResources().getString(R.string.stat_kpi_grand_total, totalPinFall));
         lblTotalGames.setText(getResources().getString(R.string.stat_kpi_total_games, totalGames));
     }

@@ -23,7 +23,7 @@ public class BowlingSession implements Serializable {
         id = UUID.randomUUID().toString();
         results = new ArrayList<>();
         date = LocalDate.now();
-        openFrames = -1;
+        openFrames = 0;
     }
 
     public BowlingSession(LocalDate date, float firstBallAverage, int openFrames, int splits, int killerShots, int spares, int strikes, List<Integer> results) {

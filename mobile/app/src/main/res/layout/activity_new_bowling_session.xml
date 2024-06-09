@@ -36,11 +36,13 @@
 
     <TextView
         android:id="@+id/newSession_lblDate"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
         android:text="@string/new_session_lbl_date"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_lblId" />
 
@@ -58,7 +60,7 @@
         android:focusableInTouchMode="false"
         android:inputType="date"
         android:nextFocusDown="@id/newSession_floatFirstBallAvg"
-        app:layout_constraintEnd_toStartOf="@+id/newSession_floatFirstBallAvg"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_lblDate" />
 
@@ -66,20 +68,20 @@
         android:id="@+id/newSession_lblFirstBallAvg"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
-        android:layout_marginEnd="8dp"
         android:text="@string/new_session_lbl_first_ball_avg"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/newSession_lblId" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/newSession_txtDate" />
 
     <TextView
         android:id="@+id/newSession_lblStrikes"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
         android:text="@string/new_session_lbl_strikes"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_floatFirstBallAvg" />
 
     <EditText
@@ -94,8 +96,8 @@
         android:ems="10"
         android:inputType="number|numberDecimal"
         android:nextFocusDown="@id/newSession_intStrikes"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/newSession_txtDate"
+        app:layout_constraintEnd_toStartOf="@+id/newSession_intOpenFrames"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_lblFirstBallAvg" />
 
     <EditText
@@ -110,18 +112,19 @@
         android:ems="10"
         android:inputType="number"
         android:nextFocusDown="@id/newSession_intSpares"
-        app:layout_constraintEnd_toStartOf="@+id/newSession_intSpares"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toEndOf="@+id/newSession_intSpares"
         app:layout_constraintTop_toBottomOf="@+id/newSession_lblStrikes" />
 
     <TextView
         android:id="@+id/newSession_lblSpares"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
-        android:layout_marginEnd="8dp"
         android:text="@string/new_session_lbl_spares"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_floatFirstBallAvg" />
 
     <EditText
@@ -136,8 +139,8 @@
         android:ems="10"
         android:inputType="number"
         android:nextFocusDown="@id/newSession_intSplits"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/newSession_intStrikes"
+        app:layout_constraintEnd_toStartOf="@+id/newSession_intStrikes"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_lblSpares" />
 
     <TextView
@@ -254,5 +257,28 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/newSession_lblResults"
         app:srcCompat="@android:drawable/ic_menu_add" />
+
+    <TextView
+        android:id="@+id/newSession_lblOpenFrames"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
+        android:text="@string/new_session_lbl_open_frames"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/newSession_txtDate" />
+
+    <EditText
+        android:id="@+id/newSession_intOpenFrames"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:ems="10"
+        android:inputType="number"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/newSession_floatFirstBallAvg"
+        app:layout_constraintTop_toBottomOf="@+id/newSession_lblOpenFrames" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
