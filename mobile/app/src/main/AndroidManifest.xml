@@ -24,7 +24,8 @@
         </activity>
         <activity
             android:name="de.shadowsoft.bowlstat.mobile.views.NewBowlingSessionActivity"
-            android:label="@string/new_session_title" />
+            android:label="@string/new_session_title"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="de.shadowsoft.bowlstat.mobile.views.SettingsActivity"
             android:label="@string/settings_title" />
