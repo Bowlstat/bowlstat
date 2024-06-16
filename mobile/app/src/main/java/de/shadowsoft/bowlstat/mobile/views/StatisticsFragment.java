@@ -25,6 +25,7 @@ import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -33,13 +34,13 @@ import java.util.Calendar;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import de.shadowsoft.bowlstat.mobile.R;
 import de.shadowsoft.bowlstat.mobile.config.AppConfig;
 import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
+import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
 
 public class StatisticsFragment extends Fragment {
@@ -63,9 +64,17 @@ public class StatisticsFragment extends Fragment {
     private TextView lblAvgStrikes;
     private TextView lblAvgSplits;
     private TextView lblAvgKillerShots;
+
+    private TextView lblTotalSpares;
+    private TextView lblTotalStrikes;
+    private TextView lblTotalSplits;
+    private TextView lblTotalKillerShots;
+    private TextView lblAvgPinPerSession;
+    private TextView lblAvgGamesPerSession;
+    private TextView lblTotalOpenFrames;
     private TextView lblGrandTotal;
     private TextView lblTotalGames;
-    private TextView lblOpenFrames;
+    private TextView lblAvgOpenFrames;
     private Button btnApply;
     private long lastBackPressed;
 
@@ -79,8 +88,8 @@ public class StatisticsFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.fm_statistics, container, false);
-        dateFrom = LocalDate.now().minusMonths(3);
-        dateTo = LocalDate.now();
+        dateFrom = AppConfigService.getInstance().getConfig().getLastFrom();
+        dateTo = AppConfigService.getInstance().getConfig().getLastTo();
         initializeView(rootView);
         updateLabel();
         updateStats();
@@ -91,14 +100,22 @@ public class StatisticsFragment extends Fragment {
     private void initializeView(View rootView) {
         ctnAvgPing = rootView.findViewById(R.id.tabStat_chrtAvgPin);
         lblAvgPin = rootView.findViewById(R.id.tabStat_lblAvgPin);
-        lblOpenFrames = rootView.findViewById(R.id.tabStat_lblAvgOpenFrames);
+        lblAvgOpenFrames = rootView.findViewById(R.id.tabStat_lblAvgOpenFrames);
         lblAvgFirstBall = rootView.findViewById(R.id.tabStat_lblAvgFirstBall);
         lblAvgSpares = rootView.findViewById(R.id.tabStat_lblAvgSpare);
         lblAvgStrikes = rootView.findViewById(R.id.tabStat_lblAvgStrike);
-        lblAvgSplits = rootView.findViewById(R.id.tabStat_lblAvgSplit);
+        lblTotalSplits = rootView.findViewById(R.id.tabStat_lblTotalSplit);
+        lblTotalKillerShots = rootView.findViewById(R.id.tabStat_lblTotalKillerShot);
+        lblGrandTotal = rootView.findViewById(R.id.tabStat_lblTotalPin);
+        lblTotalOpenFrames = rootView.findViewById(R.id.tabStat_lblTotalOpenFrames);
+        lblTotalStrikes = rootView.findViewById(R.id.tabStat_lblTotalStrike);
+        lblTotalSpares = rootView.findViewById(R.id.tabStat_lblTotalSpare);
+        lblAvgGamesPerSession = rootView.findViewById(R.id.tabStat_lblAvgGamesPerSession);
         lblAvgKillerShots = rootView.findViewById(R.id.tabStat_lblAvgKillerShot);
-        lblGrandTotal = rootView.findViewById(R.id.tabStat_lblGrandTotal);
+        lblAvgPinPerSession = rootView.findViewById(R.id.tabStat_lblAvgPinPerSession);
+        lblAvgSplits = rootView.findViewById(R.id.tabStat_lblAvgSplit);
         lblTotalGames = rootView.findViewById(R.id.tabStat_lblTotalGames);
+
         txtDateFrom = rootView.findViewById(R.id.tabStat_txtDateRangeFrom);
         txtDateTo = rootView.findViewById(R.id.tabStat_txtDateRangeTo);
         btnApply = rootView.findViewById(R.id.tabStat_btnDateRangeApply);
@@ -115,6 +132,17 @@ public class StatisticsFragment extends Fragment {
             datePickerTo.show();
         });
         btnApply.setOnClickListener(v -> {
+            AppConfig config = AppConfigService.getInstance().getConfig();
+            boolean isToday = dateTo.getDayOfYear() == LocalDate.now().getDayOfYear() &&
+                    dateTo.getYear() == LocalDate.now().getYear();
+            config.setLastToWasToday(isToday);
+            config.setLastTo(dateTo);
+            config.setLastFrom(dateFrom);
+            try {
+                AppConfigService.getInstance().saveData();
+            } catch (IOException e) {
+                new ErrorBox(getString(R.string.err_unable_to_persist_data_title), getString(R.string.err_unable_to_persist_data_description), requireContext()).show();
+            }
             updateStats();
             updateCharts();
         });
@@ -256,6 +284,8 @@ public class StatisticsFragment extends Fragment {
         float avgSplit = 0;
         float percentKillerShot = 0;
         float avgFirstBall = 0;
+        float pinsPerSession = 0;
+        float gamesPerSession = 0;
 
         sessionList = new ArrayList<>();
         for (BowlingSession session : BowlingData.getInstance().getSessions()) {
@@ -279,15 +309,24 @@ public class StatisticsFragment extends Fragment {
         }
         sessionList.sort(Comparator.comparing(BowlingSession::getDate));
         avgFirstBall = totalFirstBallAvg / (float) sessionList.size();
+        pinsPerSession = totalPinFall / (float) sessionList.size();
+        gamesPerSession = totalGames / (float) sessionList.size();
         lblAvgPin.setText(getResources().getString(R.string.stat_kpi_avg_pin, Math.round(avgPin)));
         lblAvgFirstBall.setText(getResources().getString(R.string.stat_kpi_avg_first_ball, avgFirstBall));
-        lblOpenFrames.setText(getResources().getString(R.string.stat_kpi_avg_open_frames, totalOpenFrames, avgOpenFrames));
-        lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, totalStrikes, avgStrike));
-        lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, totalSpares, avgSpare));
-        lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, totalSplits, avgSplit));
-        lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, totalKillerShots, percentKillerShot));
+        lblAvgOpenFrames.setText(getResources().getString(R.string.stat_kpi_avg_open_frames, avgOpenFrames));
+        lblTotalOpenFrames.setText(getResources().getString(R.string.stat_kpi_total_open_frames, totalOpenFrames));
+        lblTotalStrikes.setText(getResources().getString(R.string.stat_kpi_total_strikes, totalStrikes));
+        lblTotalSpares.setText(getResources().getString(R.string.stat_kpi_total_spares, totalSpares));
+        lblTotalSplits.setText(getResources().getString(R.string.stat_kpi_total_splits, totalSplits));
+        lblTotalKillerShots.setText(getResources().getString(R.string.stat_kpi_total_killer_shots, totalKillerShots));
+        lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, avgStrike));
+        lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, avgSpare));
+        lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, avgSplit));
+        lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, percentKillerShot));
         lblGrandTotal.setText(getResources().getString(R.string.stat_kpi_grand_total, totalPinFall));
         lblTotalGames.setText(getResources().getString(R.string.stat_kpi_total_games, totalGames));
+        lblAvgPinPerSession.setText(getResources().getString(R.string.stat_kpi_pins_per_session, pinsPerSession));
+        lblAvgGamesPerSession.setText(getResources().getString(R.string.stat_kpi_games_per_session, gamesPerSession));
     }
 
     enum DateModifier {

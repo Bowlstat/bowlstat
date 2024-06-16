@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
+import de.shadowsoft.bowlstat.mobile.config.JsonConfiguration;
 import de.shadowsoft.bowlstat.mobile.exception.DataLoadingException;
 import de.shadowsoft.bowlstat.mobile.views.BowlStatActivity;
 
@@ -23,14 +24,12 @@ public class BowlingDataServiceDisk implements BowlingDataService {
 
     private static final String FILE_NAME = "./bowlstat.data";
     private static final String FILE_NAME_DEV = "./bowlstat.dev.data";
-    private Gson gson;
+    protected Gson gson;
 
     public BowlingDataServiceDisk() {
-        final JsonSerializer<LocalDate> serializer = (src, typeOfSrc, context) -> src == null ? null : context.serialize(src.format(DateTimeFormatter.ISO_LOCAL_DATE));
-        final JsonDeserializer<LocalDate> deserializer = (json, typeOfT, context) -> LocalDate.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE);
         gson = new GsonBuilder().setPrettyPrinting()
-                .registerTypeAdapter(LocalDate.class, serializer)
-                .registerTypeAdapter(LocalDate.class, deserializer)
+                .registerTypeAdapter(LocalDate.class, JsonConfiguration.getLocalDateSerializer())
+                .registerTypeAdapter(LocalDate.class, JsonConfiguration.getLocalDateDeserializer())
                 .create();
     }
 

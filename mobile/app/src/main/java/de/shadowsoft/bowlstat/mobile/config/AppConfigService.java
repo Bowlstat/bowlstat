@@ -4,6 +4,8 @@ import android.content.Context;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonSerializer;
 import com.google.gson.reflect.TypeToken;
 
 import java.io.File;
@@ -11,6 +13,8 @@ import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
@@ -39,7 +43,10 @@ public class AppConfigService {
 
     private AppConfigService() {
         config = new AppConfig();
-        gson = new GsonBuilder().setPrettyPrinting().create();
+        gson = new GsonBuilder().setPrettyPrinting()
+                .registerTypeAdapter(LocalDate.class, JsonConfiguration.getLocalDateSerializer())
+                .registerTypeAdapter(LocalDate.class, JsonConfiguration.getLocalDateDeserializer())
+                .create();
         try {
             loadData();
         } catch (DataLoadingException | IOException e) {
@@ -61,6 +68,7 @@ public class AppConfigService {
             Type listType = new TypeToken<AppConfig>() {
             }.getType();
             config = gson.fromJson(json, listType);
+            config.postLoadTrigger();
         } catch (Exception e) {
             throw new DataLoadingException(e);
         }

@@ -1,28 +1,47 @@
 package de.shadowsoft.bowlstat.mobile.views;
 
-import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.Spinner;
+import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.google.gson.Gson;
+
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
-
+import java.util.Date;
 
 import de.shadowsoft.bowlstat.mobile.R;
-import de.shadowsoft.bowlstat.mobile.adapter.WeekDayViewAdapter;
 import de.shadowsoft.bowlstat.mobile.adapter.ThemeViewAdapter;
+import de.shadowsoft.bowlstat.mobile.adapter.WeekDayViewAdapter;
 import de.shadowsoft.bowlstat.mobile.config.AppConfig;
 import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.config.AppTheme;
+import de.shadowsoft.bowlstat.mobile.data.BowlingData;
+import de.shadowsoft.bowlstat.mobile.data.BowlingDataImportExportService;
 import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
 import de.shadowsoft.bowlstat.mobile.tools.IntentData;
 
@@ -122,6 +141,63 @@ public class SettingsActivity extends BowlStatBaseActivity {
                 loadMainActivity();
             }
         });
+        btnExport.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                btnExport.setEnabled(false);
+                BowlingDataImportExportService bdies = new BowlingDataImportExportService();
+                Gson gson = bdies.getGson();
+                String json = gson.toJson(BowlingData.getInstance().getSessions());
+                byte[] fileData = json.getBytes();
+                String dateString = new SimpleDateFormat("yyyy-MM-dd_H-m-s").format(new Date());
+                String fileName = String.format("BowlStat_Export_%s.json", dateString);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    // For Android 10 and above
+                    saveFileToDownloadsScopedStorage(context, fileData, fileName);
+                } else {
+                    // For Android 9 and below
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+                        saveFileToDownloadsLegacy(context, fileData, fileName);
+                    } else {
+                        // Request the permission if it's not already granted
+                        ActivityCompat.requestPermissions((Activity) context, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
+                    }
+                }
+            }
+        });
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.Q)
+    private void saveFileToDownloadsScopedStorage(Context context, byte[] fileData, String fileName) {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+        values.put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream");
+        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+        Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+
+        try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {
+            if (out != null) {
+                out.write(fileData);
+                Toast.makeText(context, getText(R.string.toast_export_save_success), Toast.LENGTH_SHORT).show();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            Toast.makeText(context, getText(R.string.toast_export_save_failed), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void saveFileToDownloadsLegacy(Context context, byte[] fileData, String fileName) {
+        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        File file = new File(downloadsDir, fileName);
+
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(fileData);
+            Toast.makeText(context, getText(R.string.toast_export_save_success), Toast.LENGTH_SHORT).show();
+        } catch (IOException e) {
+            e.printStackTrace();
+            Toast.makeText(context, getText(R.string.toast_export_save_failed), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void loadMainActivity() {
@@ -147,5 +223,11 @@ public class SettingsActivity extends BowlStatBaseActivity {
                 loadMainActivity();
             }
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        btnExport.setEnabled(true);
     }
 }

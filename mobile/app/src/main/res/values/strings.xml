@@ -36,10 +36,10 @@
     <string name="stat_btn_date_range_apply">Apply</string>
     <string name="stat_kpi_avg_pin">Pin: %d</string>
     <string name="stat_kpi_avg_first_ball">1. Ball: %.2f</string>
-    <string name="stat_kpi_avg_strike">Strikes: %,d (%,.2f)</string>
-    <string name="stat_kpi_avg_spare">Spares: %,d (%,.2f)</string>
-    <string name="stat_kpi_avg_split">Splits: %,d (%,.2f)</string>
-    <string name="stat_kpi_avg_killer_shot">Killer shots: %,d (%,.2f%%)</string>
+    <string name="stat_kpi_avg_strike">Strikes: %,.2f</string>
+    <string name="stat_kpi_avg_spare">Spares: %,.2f</string>
+    <string name="stat_kpi_avg_split">Splits: %,.2f</string>
+    <string name="stat_kpi_avg_killer_shot">Killer shots: %,.2f%%</string>
     <string name="stat_kpi_grand_total">Total Pin fall: %,d</string>
     <string name="stat_kpi_total_games">Games: %,d</string>
     <string name="stat_chrt_avg_pin_description">Average game result</string>
@@ -66,5 +66,16 @@
     <string name="lbl_saturday">Saturday</string>
     <string name="lbl_sunday">Sunday</string>
     <string name="new_session_lbl_open_frames">Open frames</string>
-    <string name="stat_kpi_avg_open_frames">Open frames: %d (%.2f)</string>
+    <string name="stat_kpi_avg_open_frames">Open frames: %.2f</string>
+    <string name="stat_lbl_avg">Avergare</string>
+    <string name="stat_lbl_total">All time total</string>
+    <string name="stat_kpi_total_strikes">Strikes: %,d</string>
+    <string name="stat_kpi_total_open_frames">Open Frames: %,d</string>
+    <string name="stat_kpi_total_spares">Spares: %,d</string>
+    <string name="stat_kpi_total_splits">Splits: %,d</string>
+    <string name="stat_kpi_total_killer_shots">Killer shots: %,d</string>
+    <string name="stat_kpi_pins_per_session">Pins / session: %,.2f</string>
+    <string name="stat_kpi_games_per_session">Games / session: %,.2f</string>
+    <string name="toast_export_save_success">File has been exported to [Downloads]-Folder</string>
+    <string name="toast_export_save_failed">Failed to export data to [Downloads]</string>
 </resources>
