@@ -23,12 +23,12 @@ import de.shadowsoft.bowlstat.mobile.exception.DataLoadingException;
 import de.shadowsoft.bowlstat.mobile.views.BowlStatActivity;
 
 public class AppConfigService {
-    public static boolean DEV_MODE = true;
+    public static boolean DEV_MODE = false;
     public static Context lastAppContext;
 
     private static AppConfigService instance;
-    private static String CONFIG_FILE_DEV = "./config.dev.json";
-    private static String CONFIG_FILE = "./config.json";
+    private final static String CONFIG_FILE_DEV = "./config.dev.json";
+    private final static String CONFIG_FILE = "./config.json";
 
 
     public static AppConfigService getInstance() {

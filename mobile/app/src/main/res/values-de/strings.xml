@@ -79,4 +79,6 @@
     <string name="stat_kpi_games_per_session">Spiele / Session: %,.2f</string>
     <string name="toast_export_save_success">Datei wurd nach [Downloads] exportiert</string>
     <string name="toast_export_save_failed">Export nach [Downloads] fehlgeschlagen</string>
+    <string name="stat_lbl_chrt_avg_pin">Ø Pins pro Spiel</string>
+    <string name="stat_lbl_chrt_avg_open_frames">Offen Frames pro Spiel</string>
 </resources>

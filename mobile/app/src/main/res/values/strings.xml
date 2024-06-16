@@ -78,4 +78,6 @@
     <string name="stat_kpi_games_per_session">Games / session: %,.2f</string>
     <string name="toast_export_save_success">File has been exported to [Downloads]-Folder</string>
     <string name="toast_export_save_failed">Failed to export data to [Downloads]</string>
+    <string name="stat_lbl_chrt_avg_pin">Average pins per game</string>
+    <string name="stat_lbl_chrt_avg_open_frames">Average open frames per game</string>
 </resources>

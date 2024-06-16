@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.Description;
 import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.components.XAxis;
@@ -23,7 +24,11 @@ import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -48,6 +53,7 @@ public class StatisticsFragment extends Fragment {
 
     private final Calendar calendar;
     private FrameLayout ctnAvgPing;
+    private FrameLayout ctnAvgOpenFrames;
     private List<BowlingSession> sessionList;
 
     private LocalDate dateFrom;
@@ -57,6 +63,7 @@ public class StatisticsFragment extends Fragment {
     private TextView txtDateTo;
 
     private BarChart chrtAvgPin;
+    private LineChart chrtAvgOpenFrames;
 
     private TextView lblAvgPin;
     private TextView lblAvgFirstBall;
@@ -94,11 +101,15 @@ public class StatisticsFragment extends Fragment {
         updateLabel();
         updateStats();
         configureAvgPinChart();
+        configureAvgOpenFramesChart();
+        updateStats();
+        updateCharts();
         return rootView;
     }
 
     private void initializeView(View rootView) {
         ctnAvgPing = rootView.findViewById(R.id.tabStat_chrtAvgPin);
+        ctnAvgOpenFrames = rootView.findViewById(R.id.tabStat_chrtAvgOpenFrames);
         lblAvgPin = rootView.findViewById(R.id.tabStat_lblAvgPin);
         lblAvgOpenFrames = rootView.findViewById(R.id.tabStat_lblAvgOpenFrames);
         lblAvgFirstBall = rootView.findViewById(R.id.tabStat_lblAvgFirstBall);
@@ -149,23 +160,108 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void updateCharts() {
-        ArrayList<BarEntry> entries = new ArrayList<>();
-        ArrayList<String> labels = new ArrayList<>();
+        ArrayList<BarEntry> avgPinEntries = new ArrayList<>();
+        ArrayList<String> avgPinLabels = new ArrayList<>();
+        ArrayList<Entry> avgOpenFramesEntries = new ArrayList<>();
+        ArrayList<String> avgOpenFramesLabels = new ArrayList<>();
 
         for (int i = 0; i < sessionList.size(); i++) {
             BowlingSession session = sessionList.get(i);
-            entries.add(new BarEntry(i, session.getAverage()));
-            labels.add(session.getDate().format(ShadowDateFormatter.format()));
+            avgPinEntries.add(new BarEntry(i, session.getAverage()));
+            avgOpenFramesEntries.add(new Entry(i, session.getAvgOpenFrames()));
+            avgPinLabels.add(session.getDate().format(ShadowDateFormatter.format()));
+            avgOpenFramesLabels.add(session.getDate().format(ShadowDateFormatter.format()));
         }
 
-        BarDataSet dataSet = new BarDataSet(entries, getResources().getString(R.string.stat_chrt_avg_pin_bar));
+        LineDataSet dataSet = new LineDataSet(avgOpenFramesEntries, "");
+        dataSet.setColor(Color.BLUE);
+        dataSet.setValueTextColor(Color.WHITE);
+
+        XAxis xAxis = chrtAvgOpenFrames.getXAxis();
+        xAxis.setValueFormatter(new XAxisValueFormatter(avgOpenFramesLabels));
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+
+        LineData lineData = new LineData(dataSet);
+        chrtAvgOpenFrames.setData(lineData);
+
+        Description description = new Description();
+        description.setText("");
+        chrtAvgOpenFrames.setDescription(description);
+
+        int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        switch (nightModeFlags) {
+            case Configuration.UI_MODE_NIGHT_YES:
+                setupLineChartDarkMode(chrtAvgOpenFrames);
+                break;
+            case Configuration.UI_MODE_NIGHT_NO:
+                setupLineChartLightMode(chrtAvgOpenFrames);
+                break;
+        }
+
+
+        // Aktualisieren des Charts
+        chrtAvgOpenFrames.notifyDataSetChanged();
+        chrtAvgOpenFrames.invalidate(); // refresh
+
+
+        setupAvgPinBarChart(avgPinEntries, avgPinLabels);
+    }
+
+    private void setupLineChartLightMode(LineChart lineChart) {
+        XAxis xAxis = lineChart.getXAxis();
+        xAxis.setTextColor(Color.BLACK);
+
+        YAxis yAxisLeft = lineChart.getAxisLeft();
+        yAxisLeft.setTextColor(Color.BLACK);
+
+        YAxis yAxisRight = lineChart.getAxisRight();
+        yAxisRight.setTextColor(Color.BLACK);
+
+        Description description = lineChart.getDescription();
+        description.setTextColor(Color.BLACK);
+
+        LineData barData = lineChart.getLineData();
+        for (ILineDataSet lineDataSet : barData.getDataSets()) {
+            LineDataSet lds = (LineDataSet) lineDataSet;
+            lds.setValueTextColor(Color.BLACK);
+        }
+
+        Legend legend = lineChart.getLegend();
+        legend.setTextColor(Color.BLACK);
+    }
+
+    private void setupLineChartDarkMode(LineChart lineChart) {
+        XAxis xAxis = lineChart.getXAxis();
+        xAxis.setTextColor(Color.WHITE);
+
+        YAxis yAxisLeft = lineChart.getAxisLeft();
+        yAxisLeft.setTextColor(Color.WHITE);
+
+        YAxis yAxisRight = lineChart.getAxisRight();
+        yAxisRight.setTextColor(Color.WHITE);
+
+        Description description = lineChart.getDescription();
+        description.setTextColor(Color.WHITE);
+
+        LineData barData = lineChart.getLineData();
+        for (ILineDataSet lineDataSet : barData.getDataSets()) {
+            LineDataSet lds = (LineDataSet) lineDataSet;
+            lds.setValueTextColor(Color.WHITE);
+        }
+
+        Legend legend = lineChart.getLegend();
+        legend.setTextColor(Color.WHITE);
+    }
+
+    private void setupAvgPinBarChart(ArrayList<BarEntry> avgPinEntries, ArrayList<String> avgPinLabels) {
+        BarDataSet dataSet = new BarDataSet(avgPinEntries, getResources().getString(R.string.stat_chrt_avg_pin_bar));
         dataSet.setColor(Color.BLUE);
 
         BarData data = new BarData(dataSet);
         chrtAvgPin.setData(data);
 
         XAxis xAxis = chrtAvgPin.getXAxis();
-        xAxis.setValueFormatter(new XAxisValueFormatter(labels));
+        xAxis.setValueFormatter(new XAxisValueFormatter(avgPinLabels));
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
 
         Description description = new Description();
@@ -176,10 +272,10 @@ public class StatisticsFragment extends Fragment {
         int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         switch (nightModeFlags) {
             case Configuration.UI_MODE_NIGHT_YES:
-                setChartColorsForDarkMode(chrtAvgPin);
+                setupBarChartDarkMode(chrtAvgPin);
                 break;
             case Configuration.UI_MODE_NIGHT_NO:
-                setChartColorsForLightMode(chrtAvgPin);
+                setupBarChartLightMode(chrtAvgPin);
                 break;
         }
 
@@ -211,14 +307,17 @@ public class StatisticsFragment extends Fragment {
     }
 
 
+    private void configureAvgOpenFramesChart() {
+        chrtAvgOpenFrames = new LineChart(getActivity());
+        ctnAvgOpenFrames.addView(chrtAvgOpenFrames);
+    }
+
     private void configureAvgPinChart() {
         chrtAvgPin = new BarChart(getActivity());
         ctnAvgPing.addView(chrtAvgPin);
-        updateStats();
-        updateCharts();
     }
 
-    private void setChartColorsForLightMode(BarChart barChart) {
+    private void setupBarChartLightMode(BarChart barChart) {
         XAxis xAxis = barChart.getXAxis();
         xAxis.setTextColor(Color.BLACK);
 
@@ -239,11 +338,9 @@ public class StatisticsFragment extends Fragment {
 
         Legend legend = barChart.getLegend();
         legend.setTextColor(Color.BLACK);
-
-
     }
 
-    private void setChartColorsForDarkMode(BarChart barChart) {
+    private void setupBarChartDarkMode(BarChart barChart) {
         XAxis xAxis = barChart.getXAxis();
         xAxis.setTextColor(Color.WHITE);
 

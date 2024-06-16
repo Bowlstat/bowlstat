@@ -133,6 +133,10 @@ public class BowlingSession implements Serializable {
         return total;
     }
 
+    public float getAvgOpenFrames() {
+        return (float) openFrames / (float) results.size();
+    }
+
     public float getAverage() {
         return (float) getTotalPinFall() / getGameCount();
     }
