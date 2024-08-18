@@ -65,4 +65,9 @@ public class BowlingData {
         BowlingDataService bds = new BowlingDataSerializerMode().getDataService();
         bds.saveData();
     }
+
+    public void save() throws IOException {
+        persistSessions();
+    }
+
 }

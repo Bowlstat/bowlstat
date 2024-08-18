@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 
 import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
@@ -37,23 +38,14 @@ public class BowlingDataServiceDisk implements BowlingDataService {
     public void loadData() throws IOException, DataLoadingException {
         File parent = BowlStatActivity.getAppContext().getFilesDir();
         File file = new File(parent, AppConfigService.DEV_MODE ? FILE_NAME_DEV : FILE_NAME);
-        try (FileInputStream fis = new FileInputStream(file)) {
-            int fileLength = (int) file.length();
-            byte[] bytes = new byte[fileLength];
-            fis.read(bytes);
-            String json = new String(bytes);
-            Type listType = new TypeToken<List<BowlingSession>>() {
-            }.getType();
-            List<BowlingSession> sessions = gson.fromJson(json, listType);
-            BowlingData.getInstance().getSessions().clear();
-            if (sessions != null) {
-                BowlingData.getInstance().getSessions().addAll(sessions);
-            } else {
-                throw new DataLoadingException("Unable to load data from storage!");
-            }
-        } catch (Exception e) {
-            throw new DataLoadingException(e);
+        List<BowlingSession> sessions = getData(file);
+        BowlingData.getInstance().getSessions().clear();
+        if (sessions != null) {
+            BowlingData.getInstance().getSessions().addAll(sessions);
+        } else {
+            throw new DataLoadingException("Unable to load data from storage!");
         }
+
     }
 
     @Override
@@ -65,6 +57,22 @@ public class BowlingDataServiceDisk implements BowlingDataService {
 
         try (FileWriter writer = new FileWriter(file, false)) {
             writer.write(json);
+        }
+    }
+
+    @Override
+    public List<BowlingSession> getData(File file) throws IOException, DataLoadingException {
+        try (FileInputStream fis = new FileInputStream(file)) {
+            int fileLength = (int) file.length();
+            byte[] bytes = new byte[fileLength];
+            fis.read(bytes);
+            String json = new String(bytes);
+            Type listType = new TypeToken<List<BowlingSession>>() {
+            }.getType();
+            List<BowlingSession> sessions = gson.fromJson(json, listType);
+            return sessions;
+        } catch (Exception e) {
+            throw new DataLoadingException(e);
         }
     }
 }

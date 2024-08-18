@@ -51,7 +51,7 @@ import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
 public class StatisticsFragment extends Fragment {
 
 
-    private final Calendar calendar;
+    private Calendar calendar;
     private FrameLayout ctnAvgPing;
     private FrameLayout ctnAvgOpenFrames;
     private List<BowlingSession> sessionList;
@@ -79,6 +79,8 @@ public class StatisticsFragment extends Fragment {
     private TextView lblAvgPinPerSession;
     private TextView lblAvgGamesPerSession;
     private TextView lblTotalOpenFrames;
+    private TextView lblTotalGutter;
+    private TextView lblAvgGutter;
     private TextView lblGrandTotal;
     private TextView lblTotalGames;
     private TextView lblAvgOpenFrames;
@@ -87,16 +89,17 @@ public class StatisticsFragment extends Fragment {
 
 
     public StatisticsFragment() {
-        calendar = Calendar.getInstance();
-        calendar.setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
+
     }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.fm_statistics, container, false);
-        dateFrom = AppConfigService.getInstance().getConfig().getLastFrom();
-        dateTo = AppConfigService.getInstance().getConfig().getLastTo();
+        calendar = Calendar.getInstance();
+        calendar.setFirstDayOfWeek(AppConfigService.getInstance(this.requireContext()).getConfig().getFirstDayOfTheWeek());
+        dateFrom = AppConfigService.getInstance(requireContext()).getConfig().getLastFrom();
+        dateTo = AppConfigService.getInstance(requireContext()).getConfig().getLastTo();
         initializeView(rootView);
         updateLabel();
         updateStats();
@@ -125,15 +128,17 @@ public class StatisticsFragment extends Fragment {
         lblAvgKillerShots = rootView.findViewById(R.id.tabStat_lblAvgKillerShot);
         lblAvgPinPerSession = rootView.findViewById(R.id.tabStat_lblAvgPinPerSession);
         lblAvgSplits = rootView.findViewById(R.id.tabStat_lblAvgSplit);
+        lblAvgGutter = rootView.findViewById(R.id.tabStat_lblAvgGutter);
+        lblTotalGutter = rootView.findViewById(R.id.tabStat_lblTotalGutter);
         lblTotalGames = rootView.findViewById(R.id.tabStat_lblTotalGames);
 
         txtDateFrom = rootView.findViewById(R.id.tabStat_txtDateRangeFrom);
         txtDateTo = rootView.findViewById(R.id.tabStat_txtDateRangeTo);
         btnApply = rootView.findViewById(R.id.tabStat_btnDateRangeApply);
         DatePickerDialog datePickerFrom = new DatePickerDialog(rootView.getContext(), prepareCalendarPopup(DateModifier.DATE_FROM), calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
-        datePickerFrom.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
+        datePickerFrom.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance(requireContext()).getConfig().getFirstDayOfTheWeek());
         DatePickerDialog datePickerTo = new DatePickerDialog(rootView.getContext(), prepareCalendarPopup(DateModifier.DATE_TO), calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
-        datePickerTo.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
+        datePickerTo.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance(requireContext()).getConfig().getFirstDayOfTheWeek());
         txtDateFrom.setOnClickListener(view -> {
             calendar.setTime(Date.from(dateFrom.atStartOfDay(ZoneId.systemDefault()).toInstant()));
             datePickerFrom.show();
@@ -143,14 +148,14 @@ public class StatisticsFragment extends Fragment {
             datePickerTo.show();
         });
         btnApply.setOnClickListener(v -> {
-            AppConfig config = AppConfigService.getInstance().getConfig();
+            AppConfig config = AppConfigService.getInstance(requireContext()).getConfig();
             boolean isToday = dateTo.getDayOfYear() == LocalDate.now().getDayOfYear() &&
                     dateTo.getYear() == LocalDate.now().getYear();
             config.setLastToWasToday(isToday);
             config.setLastTo(dateTo);
             config.setLastFrom(dateFrom);
             try {
-                AppConfigService.getInstance().saveData();
+                AppConfigService.getInstance(requireContext()).saveData();
             } catch (IOException e) {
                 new ErrorBox(getString(R.string.err_unable_to_persist_data_title), getString(R.string.err_unable_to_persist_data_description), requireContext()).show();
             }
@@ -373,6 +378,7 @@ public class StatisticsFragment extends Fragment {
         int totalSpares = 0;
         int totalSplits = 0;
         int totalKillerShots = 0;
+        int totalGutter = 0;
         float totalFirstBallAvg = 0;
         float avgOpenFrames = 0;
         float avgPin = 0;
@@ -383,6 +389,7 @@ public class StatisticsFragment extends Fragment {
         float avgFirstBall = 0;
         float pinsPerSession = 0;
         float gamesPerSession = 0;
+        float avgGutter = 0;
 
         sessionList = new ArrayList<>();
         for (BowlingSession session : BowlingData.getInstance().getSessions()) {
@@ -395,11 +402,13 @@ public class StatisticsFragment extends Fragment {
                 totalSplits += session.getSplits();
                 totalKillerShots += session.getKillerShots();
                 totalFirstBallAvg += session.getFirstBallAverage();
+                totalGutter += session.getGutter();
                 avgPin = (float) totalPinFall / (float) totalGames;
                 avgOpenFrames = (float) totalOpenFrames / (float) totalGames;
                 avgSpare = (float) totalSpares / (float) totalGames;
                 avgStrike = (float) totalStrikes / (float) totalGames;
                 avgSplit = (float) totalSplits / (float) totalGames;
+                avgGutter = (float) totalGutter / (float) totalGames;
                 percentKillerShot = ((float) totalKillerShots / (float) totalSplits) * 100;
                 sessionList.add(session);
             }
@@ -415,10 +424,12 @@ public class StatisticsFragment extends Fragment {
         lblTotalStrikes.setText(getResources().getString(R.string.stat_kpi_total_strikes, totalStrikes));
         lblTotalSpares.setText(getResources().getString(R.string.stat_kpi_total_spares, totalSpares));
         lblTotalSplits.setText(getResources().getString(R.string.stat_kpi_total_splits, totalSplits));
+        lblTotalGutter.setText(getResources().getString(R.string.stat_kpi_total_gutter, totalGutter));
         lblTotalKillerShots.setText(getResources().getString(R.string.stat_kpi_total_killer_shots, totalKillerShots));
         lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, avgStrike));
         lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, avgSpare));
         lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, avgSplit));
+        lblAvgGutter.setText(getResources().getString(R.string.stat_kpi_avg_gutter, avgGutter));
         lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, percentKillerShot));
         lblGrandTotal.setText(getResources().getString(R.string.stat_kpi_grand_total, totalPinFall));
         lblTotalGames.setText(getResources().getString(R.string.stat_kpi_total_games, totalGames));
