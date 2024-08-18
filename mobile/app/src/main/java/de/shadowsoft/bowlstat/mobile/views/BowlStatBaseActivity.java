@@ -14,7 +14,7 @@ public abstract class BowlStatBaseActivity extends AppCompatActivity {
 
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        AppConfigService.lastAppContext = this;
+//        AppConfigService.lastAppContext = this;
         setActivityTheme();
     }
 
@@ -25,7 +25,7 @@ public abstract class BowlStatBaseActivity extends AppCompatActivity {
 
 
     private void setActivityTheme() {
-        int selectedTheme = getSelectedTheme(AppConfigService.getInstance().getConfig().getTheme());
+        int selectedTheme = getSelectedTheme(AppConfigService.getInstance(getApplicationContext()).getConfig().getTheme());
         SharedPreferences sharedPreferences = getSharedPreferences("settings", MODE_PRIVATE);
         int theme = sharedPreferences.getInt("theme", selectedTheme);
         AppCompatDelegate.setDefaultNightMode(theme);

@@ -5,6 +5,7 @@ import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -44,6 +45,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
     private EditText txtSpares;
     private EditText txtSplits;
     private EditText txtKillerShots;
+    private EditText txtGutter;
     private EditText txtOpenFrames;
     private ImageButton btnAddResult;
 
@@ -94,6 +96,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
         txtSpares.setText(String.valueOf(session.getSpares()));
         txtSplits.setText(String.valueOf(session.getSplits()));
         txtKillerShots.setText(String.valueOf(session.getKillerShots()));
+        txtGutter.setText(String.valueOf(session.getGutter()));
         updateLabel();
     }
 
@@ -108,6 +111,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
         txtSpares = findViewById(R.id.newSession_intSpares);
         txtSplits = findViewById(R.id.newSession_intSplits);
         txtKillerShots = findViewById(R.id.newSession_intKillerShots);
+        txtGutter = findViewById(R.id.newSession_intGutter);
         lvResults = findViewById(R.id.newSession_lvResults);
         btnAddResult = findViewById(R.id.newSession_btnAddResult);
         btnSave = findViewById(R.id.newSession_btnSave);
@@ -117,7 +121,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
     private void setListeners() {
         txtDate.setOnClickListener(view -> {
             DatePickerDialog dpd = new DatePickerDialog(NewBowlingSessionActivity.this, prepareCalendarPopup(), selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH));
-            dpd.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance().getConfig().getFirstDayOfTheWeek());
+            dpd.getDatePicker().setFirstDayOfWeek(AppConfigService.getInstance(this.context).getConfig().getFirstDayOfTheWeek());
             dpd.show();
         });
         final Context context = this;
@@ -132,6 +136,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
                 session.setKillerShots(Integer.parseInt(txtKillerShots.getText().toString()));
                 session.setSpares(Integer.parseInt(txtSpares.getText().toString()));
                 session.setStrikes(Integer.parseInt(txtStrikes.getText().toString()));
+                session.setGutter(Integer.parseInt(txtGutter.getText().toString()));
             } catch (Exception e) {
                 Log.e(ShadowLog.LOG_TAG, "Unable to save session!\n" + e.getMessage());
                 new ErrorBox(
@@ -171,14 +176,19 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
             builder.setTitle(getResources().getString(R.string.dlg_input_result));
             View viewInflated = LayoutInflater.from(BowlStatActivity.getAppContext()).inflate(R.layout.popup_enter_integer, null, false);
             final EditText input = (EditText) viewInflated.findViewById(R.id.dlg_txt_integer);
+//            input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             builder.setView(viewInflated);
             builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
                 dialog.dismiss();
                 try {
                     dialogNumberInputResult = input.getText().toString();
                     try {
-                        addSessionResult(Integer.parseInt(dialogNumberInputResult));
-                        btnAddResult.callOnClick();
+                        for (String s : dialogNumberInputResult.split("[^0-9]+")) {
+                            if (!s.isEmpty()) {
+                                addSessionResult(Integer.parseInt(s));
+                            }
+                        }
+//                        btnAddResult.callOnClick();
                     } catch (NumberFormatException nfe) {
                         if (!dialogNumberInputResult.isEmpty()) {
                             ErrorBox eb = new ErrorBox(getString(R.string.err_invalid_input),
@@ -209,6 +219,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
         txtSpares.setSelectAllOnFocus(true);
         txtSplits.setSelectAllOnFocus(true);
         txtKillerShots.setSelectAllOnFocus(true);
+        txtGutter.setSelectAllOnFocus(true);
     }
 
     private void loadMainActivity() {

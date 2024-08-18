@@ -173,7 +173,7 @@
                 app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAlltimeTotal"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="@+id/tabStat_lblAlltimeTotal"
-                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblTotalKillerShot" />
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblTotalGutter" />
 
             <TextView
                 android:id="@+id/tabStat_lblTotalGames"
@@ -302,7 +302,7 @@
                 android:textAlignment="textEnd"
                 app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvgKillerShot"
                 app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvgKillerShot"
-                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgKillerShot" />
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgGutter" />
 
             <TextView
                 android:id="@+id/tabStat_lblAvgGamesPerSession"
@@ -357,6 +357,27 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tabStat_chrtAvgPin" />
+
+            <TextView
+                android:id="@+id/tabStat_lblTotalGutter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Total Gutter"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAlltimeTotal"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAlltimeTotal"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblTotalKillerShot" />
+
+            <TextView
+                android:id="@+id/tabStat_lblAvgGutter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Avg Gutter"
+                android:textAlignment="textEnd"
+                app:layout_constraintEnd_toEndOf="@+id/tabStat_lblAvg"
+                app:layout_constraintStart_toStartOf="@+id/tabStat_lblAvg"
+                app:layout_constraintTop_toBottomOf="@+id/tabStat_lblAvgKillerShot" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 

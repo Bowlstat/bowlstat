@@ -20,11 +20,13 @@ public class ShadowRand {
         if (precision < 0) {
             return rnd.nextFloat() * (max - min) + min;
         } else {
-            NumberFormat formatter = NumberFormat.getInstance();
-            formatter.setMaximumFractionDigits(precision);
-            formatter.setMinimumFractionDigits(precision);
-            formatter.setRoundingMode(RoundingMode.HALF_UP);
-            return Float.parseFloat(formatter.format(rnd.nextFloat() * (max - min) + min));
+//            NumberFormat formatter = NumberFormat.getInstance();
+//            formatter.setMaximumFractionDigits(precision);
+//            formatter.setMinimumFractionDigits(precision);
+//            formatter.setRoundingMode(RoundingMode.HALF_UP);
+//            return Float.parseFloat(formatter.format(rnd.nextFloat() * (max - min) + min));
+            float value = rnd.nextFloat() * (max - min) + min;
+            return (float) Math.round(value * Math.pow(10, precision)) / (float) Math.pow(10, precision);
         }
     }
 

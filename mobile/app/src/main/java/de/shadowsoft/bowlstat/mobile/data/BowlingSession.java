@@ -18,12 +18,14 @@ public class BowlingSession implements Serializable {
     private int killerShots;
     private int spares;
     private int strikes;
+    private int gutter;
 
     public BowlingSession() {
         id = UUID.randomUUID().toString();
         results = new ArrayList<>();
         date = LocalDate.now();
         openFrames = 0;
+        gutter = 0;
     }
 
     public BowlingSession(LocalDate date, float firstBallAverage, int openFrames, int splits, int killerShots, int spares, int strikes, List<Integer> results) {
@@ -47,6 +49,7 @@ public class BowlingSession implements Serializable {
         this.spares = session.getSpares();
         this.strikes = session.getStrikes();
         this.openFrames = session.getOpenFrames();
+        this.gutter = session.getGutter();
     }
 
     public String getId() {
@@ -131,6 +134,14 @@ public class BowlingSession implements Serializable {
             total += i;
         }
         return total;
+    }
+
+    public int getGutter() {
+        return gutter;
+    }
+
+    public void setGutter(int gutter) {
+        this.gutter = gutter;
     }
 
     public float getAvgOpenFrames() {

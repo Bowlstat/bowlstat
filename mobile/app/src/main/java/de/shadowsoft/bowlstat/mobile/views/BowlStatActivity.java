@@ -59,10 +59,11 @@ public class BowlStatActivity extends BowlStatBaseActivity {
 
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+
         setOnBackBehaviour();
         BowlStatActivity.context = getApplicationContext();
-        AppConfigService.lastAppContext = getApplicationContext();
-        AppConfigService.getInstance();
+//        AppConfigService.lastAppContext = getApplicationContext();
+        AppConfigService.getInstance(getApplicationContext());
         Log.i(ShadowLog.LOG_TAG, "Application started");
         setContentView(R.layout.activity_main);
 
