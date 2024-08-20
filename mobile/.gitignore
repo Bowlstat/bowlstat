@@ -14,3 +14,4 @@
 .cxx
 local.properties
 /.idea/other.xml
+/app/external-resources/bowlstat.dev.data
