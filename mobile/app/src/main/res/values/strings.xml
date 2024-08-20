@@ -88,4 +88,7 @@
     <string name="dlg_import_data_btn_merge">Merge</string>
     <string name="dlg_import_data_btn_replace">Replace</string>
     <string name="new_session_lbl_gutter">Gutter</string>
+    <string name="stat_lbl_top_single">Top 10 games</string>
+    <string name="stat_lbl_top_session">Top 10 sessions</string>
+    <string name="stat_kpi_perfect_games">Perfect games: %d</string>
 </resources>

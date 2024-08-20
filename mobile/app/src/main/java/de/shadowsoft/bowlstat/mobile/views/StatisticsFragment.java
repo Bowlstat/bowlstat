@@ -14,6 +14,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.LineChart;
@@ -41,10 +43,13 @@ import java.util.Date;
 import java.util.List;
 
 import de.shadowsoft.bowlstat.mobile.R;
+import de.shadowsoft.bowlstat.mobile.adapter.TopNViewAdapter;
 import de.shadowsoft.bowlstat.mobile.config.AppConfig;
 import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
+import de.shadowsoft.bowlstat.mobile.data.BowlingSingleResult;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
+import de.shadowsoft.bowlstat.mobile.data.RankedBowlingSingleResult;
 import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
 
@@ -52,7 +57,7 @@ public class StatisticsFragment extends Fragment {
 
 
     private Calendar calendar;
-    private FrameLayout ctnAvgPing;
+    private FrameLayout ctnAvgPin;
     private FrameLayout ctnAvgOpenFrames;
     private List<BowlingSession> sessionList;
 
@@ -65,8 +70,12 @@ public class StatisticsFragment extends Fragment {
     private BarChart chrtAvgPin;
     private LineChart chrtAvgOpenFrames;
 
+    private RecyclerView lvTopSingle;
+    private RecyclerView lvTopSession;
+
     private TextView lblAvgPin;
     private TextView lblAvgFirstBall;
+    private TextView lblPerfectGames;
     private TextView lblAvgSpares;
     private TextView lblAvgStrikes;
     private TextView lblAvgSplits;
@@ -86,7 +95,8 @@ public class StatisticsFragment extends Fragment {
     private TextView lblAvgOpenFrames;
     private Button btnApply;
     private long lastBackPressed;
-
+    private TopNViewAdapter topSingleViewAdapter;
+    private TopNViewAdapter topSessionViewAdapter;
 
     public StatisticsFragment() {
 
@@ -103,6 +113,7 @@ public class StatisticsFragment extends Fragment {
         initializeView(rootView);
         updateLabel();
         updateStats();
+        configureViews();
         configureAvgPinChart();
         configureAvgOpenFramesChart();
         updateStats();
@@ -110,10 +121,15 @@ public class StatisticsFragment extends Fragment {
         return rootView;
     }
 
+    private void configureViews() {
+
+    }
+
     private void initializeView(View rootView) {
-        ctnAvgPing = rootView.findViewById(R.id.tabStat_chrtAvgPin);
+        ctnAvgPin = rootView.findViewById(R.id.tabStat_chrtAvgPin);
         ctnAvgOpenFrames = rootView.findViewById(R.id.tabStat_chrtAvgOpenFrames);
         lblAvgPin = rootView.findViewById(R.id.tabStat_lblAvgPin);
+        lblPerfectGames = rootView.findViewById(R.id.tabStat_lbl300Counter);
         lblAvgOpenFrames = rootView.findViewById(R.id.tabStat_lblAvgOpenFrames);
         lblAvgFirstBall = rootView.findViewById(R.id.tabStat_lblAvgFirstBall);
         lblAvgSpares = rootView.findViewById(R.id.tabStat_lblAvgSpare);
@@ -131,7 +147,8 @@ public class StatisticsFragment extends Fragment {
         lblAvgGutter = rootView.findViewById(R.id.tabStat_lblAvgGutter);
         lblTotalGutter = rootView.findViewById(R.id.tabStat_lblTotalGutter);
         lblTotalGames = rootView.findViewById(R.id.tabStat_lblTotalGames);
-
+        lvTopSingle = rootView.findViewById(R.id.tabStat_lvTopSingel);
+        lvTopSession = rootView.findViewById(R.id.tabStat_lvTopSession);
         txtDateFrom = rootView.findViewById(R.id.tabStat_txtDateRangeFrom);
         txtDateTo = rootView.findViewById(R.id.tabStat_txtDateRangeTo);
         btnApply = rootView.findViewById(R.id.tabStat_btnDateRangeApply);
@@ -319,7 +336,7 @@ public class StatisticsFragment extends Fragment {
 
     private void configureAvgPinChart() {
         chrtAvgPin = new BarChart(getActivity());
-        ctnAvgPing.addView(chrtAvgPin);
+        ctnAvgPin.addView(chrtAvgPin);
     }
 
     private void setupBarChartLightMode(BarChart barChart) {
@@ -371,29 +388,40 @@ public class StatisticsFragment extends Fragment {
 
     private void updateStats() {
 
-        int totalPinFall = 0;
-        int totalOpenFrames = 0;
-        int totalGames = 0;
-        int totalStrikes = 0;
-        int totalSpares = 0;
-        int totalSplits = 0;
-        int totalKillerShots = 0;
-        int totalGutter = 0;
-        float totalFirstBallAvg = 0;
-        float avgOpenFrames = 0;
-        float avgPin = 0;
-        float avgSpare = 0;
-        float avgStrike = 0;
-        float avgSplit = 0;
-        float percentKillerShot = 0;
-        float avgFirstBall = 0;
-        float pinsPerSession = 0;
-        float gamesPerSession = 0;
-        float avgGutter = 0;
-
+        // Compile relevant session per user selection
         sessionList = new ArrayList<>();
         for (BowlingSession session : BowlingData.getInstance().getSessions()) {
             if (session.getDate().isAfter(dateFrom.minusDays(1)) && session.getDate().isBefore(dateTo.plusDays(1))) {
+                sessionList.add(session);
+            }
+        }
+
+        // sort sessions by date
+        sessionList.sort(Comparator.comparing(BowlingSession::getDate));
+
+        // Calculate standard KPI
+        new Thread(() -> {
+            int totalPinFall = 0;
+            int totalOpenFrames = 0;
+            int totalGames = 0;
+            int totalStrikes = 0;
+            int totalSpares = 0;
+            int totalSplits = 0;
+            int totalKillerShots = 0;
+            int totalGutter = 0;
+            float totalFirstBallAvg = 0;
+            float avgOpenFrames = 0;
+            float avgPin = 0;
+            float avgSpare = 0;
+            float avgStrike = 0;
+            float avgSplit = 0;
+            float percentKillerShot = 0;
+            float avgFirstBall = 0;
+            float pinsPerSession = 0;
+            float gamesPerSession = 0;
+            float avgGutter = 0;
+
+            for (BowlingSession session : sessionList) {
                 totalPinFall += session.getTotalPinFall();
                 totalOpenFrames += session.getOpenFrames();
                 totalGames += session.getGameCount();
@@ -410,31 +438,78 @@ public class StatisticsFragment extends Fragment {
                 avgSplit = (float) totalSplits / (float) totalGames;
                 avgGutter = (float) totalGutter / (float) totalGames;
                 percentKillerShot = ((float) totalKillerShots / (float) totalSplits) * 100;
-                sessionList.add(session);
             }
-        }
-        sessionList.sort(Comparator.comparing(BowlingSession::getDate));
-        avgFirstBall = totalFirstBallAvg / (float) sessionList.size();
-        pinsPerSession = totalPinFall / (float) sessionList.size();
-        gamesPerSession = totalGames / (float) sessionList.size();
-        lblAvgPin.setText(getResources().getString(R.string.stat_kpi_avg_pin, Math.round(avgPin)));
-        lblAvgFirstBall.setText(getResources().getString(R.string.stat_kpi_avg_first_ball, avgFirstBall));
-        lblAvgOpenFrames.setText(getResources().getString(R.string.stat_kpi_avg_open_frames, avgOpenFrames));
-        lblTotalOpenFrames.setText(getResources().getString(R.string.stat_kpi_total_open_frames, totalOpenFrames));
-        lblTotalStrikes.setText(getResources().getString(R.string.stat_kpi_total_strikes, totalStrikes));
-        lblTotalSpares.setText(getResources().getString(R.string.stat_kpi_total_spares, totalSpares));
-        lblTotalSplits.setText(getResources().getString(R.string.stat_kpi_total_splits, totalSplits));
-        lblTotalGutter.setText(getResources().getString(R.string.stat_kpi_total_gutter, totalGutter));
-        lblTotalKillerShots.setText(getResources().getString(R.string.stat_kpi_total_killer_shots, totalKillerShots));
-        lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, avgStrike));
-        lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, avgSpare));
-        lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, avgSplit));
-        lblAvgGutter.setText(getResources().getString(R.string.stat_kpi_avg_gutter, avgGutter));
-        lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, percentKillerShot));
-        lblGrandTotal.setText(getResources().getString(R.string.stat_kpi_grand_total, totalPinFall));
-        lblTotalGames.setText(getResources().getString(R.string.stat_kpi_total_games, totalGames));
-        lblAvgPinPerSession.setText(getResources().getString(R.string.stat_kpi_pins_per_session, pinsPerSession));
-        lblAvgGamesPerSession.setText(getResources().getString(R.string.stat_kpi_games_per_session, gamesPerSession));
+
+            avgFirstBall = totalFirstBallAvg / (float) sessionList.size();
+            pinsPerSession = totalPinFall / (float) sessionList.size();
+            gamesPerSession = totalGames / (float) sessionList.size();
+            lblAvgPin.setText(getResources().getString(R.string.stat_kpi_avg_pin, Math.round(avgPin)));
+            lblAvgFirstBall.setText(getResources().getString(R.string.stat_kpi_avg_first_ball, avgFirstBall));
+            lblAvgOpenFrames.setText(getResources().getString(R.string.stat_kpi_avg_open_frames, avgOpenFrames));
+            lblTotalOpenFrames.setText(getResources().getString(R.string.stat_kpi_total_open_frames, totalOpenFrames));
+            lblTotalStrikes.setText(getResources().getString(R.string.stat_kpi_total_strikes, totalStrikes));
+            lblTotalSpares.setText(getResources().getString(R.string.stat_kpi_total_spares, totalSpares));
+            lblTotalSplits.setText(getResources().getString(R.string.stat_kpi_total_splits, totalSplits));
+            lblTotalGutter.setText(getResources().getString(R.string.stat_kpi_total_gutter, totalGutter));
+            lblTotalKillerShots.setText(getResources().getString(R.string.stat_kpi_total_killer_shots, totalKillerShots));
+            lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, avgStrike));
+            lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, avgSpare));
+            lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, avgSplit));
+            lblAvgGutter.setText(getResources().getString(R.string.stat_kpi_avg_gutter, avgGutter));
+            lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, percentKillerShot));
+            lblGrandTotal.setText(getResources().getString(R.string.stat_kpi_grand_total, totalPinFall));
+            lblTotalGames.setText(getResources().getString(R.string.stat_kpi_total_games, totalGames));
+            lblAvgPinPerSession.setText(getResources().getString(R.string.stat_kpi_pins_per_session, pinsPerSession));
+            lblAvgGamesPerSession.setText(getResources().getString(R.string.stat_kpi_games_per_session, gamesPerSession));
+        }).start();
+
+        // Count 300 games
+        new Thread(() -> {
+            int counter = 0;
+            for (BowlingSession session : sessionList) {
+                for (int res : session.getResults()) {
+                    if (res == 300) {
+                        counter++;
+                    }
+                }
+            }
+            lblPerfectGames.setText(getResources().getString(R.string.stat_kpi_perfect_games, counter));
+        }).start();
+
+        // get Top 10 single games
+        new Thread(() -> {
+            List<BowlingSingleResult> singleResults = new ArrayList<>();
+            for (BowlingSession session : sessionList) {
+                for (int res : session.getResults()) {
+                    singleResults.add(new BowlingSingleResult(res, session.getDate()));
+                }
+            }
+            singleResults.sort(Comparator.comparing(BowlingSingleResult::getResult).reversed());
+            List<RankedBowlingSingleResult> rankedBowlingSingleResults = new ArrayList<>();
+            for (int i = 0; i < Math.min(singleResults.size(), 10); i++) {
+                rankedBowlingSingleResults.add(new RankedBowlingSingleResult(singleResults.get(i), i + 1));
+            }
+            topSingleViewAdapter = new TopNViewAdapter(rankedBowlingSingleResults);
+            lvTopSingle.setAdapter(topSingleViewAdapter);
+            lvTopSingle.setLayoutManager(new LinearLayoutManager(requireContext()));
+        }).start();
+
+        // get top 10 sessions
+        new Thread(() -> {
+            List<BowlingSingleResult> sessionResults = new ArrayList<>();
+            for (BowlingSession session : sessionList) {
+                sessionResults.add(new BowlingSingleResult(Math.round(session.getAverage()), session.getDate()));
+            }
+            sessionResults.sort(Comparator.comparing(BowlingSingleResult::getResult).reversed());
+            List<RankedBowlingSingleResult> rankedBowlingSingleResults = new ArrayList<>();
+            for (int i = 0; i < Math.min(sessionResults.size(), 10); i++) {
+                rankedBowlingSingleResults.add(new RankedBowlingSingleResult(sessionResults.get(i), i + 1));
+            }
+            topSessionViewAdapter = new TopNViewAdapter(rankedBowlingSingleResults);
+            lvTopSession.setAdapter(topSessionViewAdapter);
+            lvTopSession.setLayoutManager(new LinearLayoutManager(requireContext()));
+        }).start();
+
     }
 
     enum DateModifier {

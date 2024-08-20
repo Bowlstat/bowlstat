@@ -208,9 +208,7 @@ public class NewBowlingSessionActivity extends BowlStatBaseActivity {
             builder.show();
         });
 
-        resultViewAdapter = new
-
-                BowlingSessionResultViewAdapter(session.getResults());
+        resultViewAdapter = new BowlingSessionResultViewAdapter(session.getResults());
         lvResults.setAdapter(resultViewAdapter);
         lvResults.setLayoutManager(new LinearLayoutManager(this));
         txtFirstBallAvg.setSelectAllOnFocus(true);

@@ -89,4 +89,7 @@
     <string name="new_session_lbl_gutter">Rinne</string>
     <string name="stat_kpi_avg_gutter">Rinne: %,.2f</string>
     <string name="stat_kpi_total_gutter">Rinne: %,d</string>
+    <string name="stat_lbl_top_single">Top 10 Spiele</string>
+    <string name="stat_lbl_top_session">Top 10 Sessions</string>
+    <string name="stat_kpi_perfect_games">Perfekte Spiele: %d</string>
 </resources>
