@@ -23,7 +23,7 @@ import de.shadowsoft.bowlstat.mobile.exception.DataLoadingException;
 import de.shadowsoft.bowlstat.mobile.views.BowlStatActivity;
 
 public class AppConfigService {
-    public static boolean DEV_MODE = true;
+    public static boolean DEV_MODE = false;
     private static Context lastAppContext;
 
     private static AppConfigService instance;

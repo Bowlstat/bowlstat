@@ -1,9 +1,13 @@
 package de.shadowsoft.bowlstat.mobile.views;
 
+import android.app.Activity;
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,10 +30,10 @@ import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet;
-import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
 
 import java.io.IOException;
@@ -47,8 +51,8 @@ import de.shadowsoft.bowlstat.mobile.adapter.TopNViewAdapter;
 import de.shadowsoft.bowlstat.mobile.config.AppConfig;
 import de.shadowsoft.bowlstat.mobile.config.AppConfigService;
 import de.shadowsoft.bowlstat.mobile.data.BowlingData;
-import de.shadowsoft.bowlstat.mobile.data.BowlingSingleResult;
 import de.shadowsoft.bowlstat.mobile.data.BowlingSession;
+import de.shadowsoft.bowlstat.mobile.data.BowlingSingleResult;
 import de.shadowsoft.bowlstat.mobile.data.RankedBowlingSingleResult;
 import de.shadowsoft.bowlstat.mobile.errorHandling.ErrorBox;
 import de.shadowsoft.bowlstat.mobile.tools.ShadowDateFormatter;
@@ -102,6 +106,13 @@ public class StatisticsFragment extends Fragment {
 
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateStats();
+    }
+
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -112,12 +123,9 @@ public class StatisticsFragment extends Fragment {
         dateTo = AppConfigService.getInstance(requireContext()).getConfig().getLastTo();
         initializeView(rootView);
         updateLabel();
-        updateStats();
         configureViews();
         configureAvgPinChart();
         configureAvgOpenFramesChart();
-        updateStats();
-        updateCharts();
         return rootView;
     }
 
@@ -177,7 +185,6 @@ public class StatisticsFragment extends Fragment {
                 new ErrorBox(getString(R.string.err_unable_to_persist_data_title), getString(R.string.err_unable_to_persist_data_description), requireContext()).show();
             }
             updateStats();
-            updateCharts();
         });
     }
 
@@ -387,7 +394,7 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void updateStats() {
-
+        final Activity parentActivity = getActivity();
         // Compile relevant session per user selection
         sessionList = new ArrayList<>();
         for (BowlingSession session : BowlingData.getInstance().getSessions()) {
@@ -443,28 +450,24 @@ public class StatisticsFragment extends Fragment {
             avgFirstBall = totalFirstBallAvg / (float) sessionList.size();
             pinsPerSession = totalPinFall / (float) sessionList.size();
             gamesPerSession = totalGames / (float) sessionList.size();
-            lblAvgPin.setText(getResources().getString(R.string.stat_kpi_avg_pin, Math.round(avgPin)));
-            lblAvgFirstBall.setText(getResources().getString(R.string.stat_kpi_avg_first_ball, avgFirstBall));
-            lblAvgOpenFrames.setText(getResources().getString(R.string.stat_kpi_avg_open_frames, avgOpenFrames));
-            lblTotalOpenFrames.setText(getResources().getString(R.string.stat_kpi_total_open_frames, totalOpenFrames));
-            lblTotalStrikes.setText(getResources().getString(R.string.stat_kpi_total_strikes, totalStrikes));
-            lblTotalSpares.setText(getResources().getString(R.string.stat_kpi_total_spares, totalSpares));
-            lblTotalSplits.setText(getResources().getString(R.string.stat_kpi_total_splits, totalSplits));
-            lblTotalGutter.setText(getResources().getString(R.string.stat_kpi_total_gutter, totalGutter));
-            lblTotalKillerShots.setText(getResources().getString(R.string.stat_kpi_total_killer_shots, totalKillerShots));
-            lblAvgStrikes.setText(getResources().getString(R.string.stat_kpi_avg_strike, avgStrike));
-            lblAvgSpares.setText(getResources().getString(R.string.stat_kpi_avg_spare, avgSpare));
-            lblAvgSplits.setText(getResources().getString(R.string.stat_kpi_avg_split, avgSplit));
-            lblAvgGutter.setText(getResources().getString(R.string.stat_kpi_avg_gutter, avgGutter));
-            lblAvgKillerShots.setText(getResources().getString(R.string.stat_kpi_avg_killer_shot, percentKillerShot));
-            lblGrandTotal.setText(getResources().getString(R.string.stat_kpi_grand_total, totalPinFall));
-            lblTotalGames.setText(getResources().getString(R.string.stat_kpi_total_games, totalGames));
-            lblAvgPinPerSession.setText(getResources().getString(R.string.stat_kpi_pins_per_session, pinsPerSession));
-            lblAvgGamesPerSession.setText(getResources().getString(R.string.stat_kpi_games_per_session, gamesPerSession));
-        }).start();
-
-        // Count 300 games
-        new Thread(() -> {
+            float finalAvgPin = avgPin;
+            float finalAvgFirstBall = avgFirstBall;
+            float finalAvgOpenFrames = avgOpenFrames;
+            int finalTotalOpenFrames = totalOpenFrames;
+            int finalTotalStrikes = totalStrikes;
+            int finalTotalSpares = totalSpares;
+            int finalTotalSplits = totalSplits;
+            int finalTotalGutter = totalGutter;
+            int finalTotalKillerShots = totalKillerShots;
+            float finalAvgStrike = avgStrike;
+            float finalAvgSpare = avgSpare;
+            float finalAvgSplit = avgSplit;
+            float finalAvgGutter = avgGutter;
+            float finalPercentKillerShot = percentKillerShot;
+            int finalTotalPinFall = totalPinFall;
+            int finalTotalGames = totalGames;
+            float finalPinsPerSession = pinsPerSession;
+            float finalGamesPerSession = gamesPerSession;
             int counter = 0;
             for (BowlingSession session : sessionList) {
                 for (int res : session.getResults()) {
@@ -473,11 +476,10 @@ public class StatisticsFragment extends Fragment {
                     }
                 }
             }
-            lblPerfectGames.setText(getResources().getString(R.string.stat_kpi_perfect_games, counter));
-        }).start();
 
-        // get Top 10 single games
-        new Thread(() -> {
+            int finalCounter = counter;
+
+
             List<BowlingSingleResult> singleResults = new ArrayList<>();
             for (BowlingSession session : sessionList) {
                 for (int res : session.getResults()) {
@@ -490,26 +492,48 @@ public class StatisticsFragment extends Fragment {
                 rankedBowlingSingleResults.add(new RankedBowlingSingleResult(singleResults.get(i), i + 1));
             }
             topSingleViewAdapter = new TopNViewAdapter(rankedBowlingSingleResults);
-            lvTopSingle.setAdapter(topSingleViewAdapter);
-            lvTopSingle.setLayoutManager(new LinearLayoutManager(requireContext()));
-        }).start();
 
-        // get top 10 sessions
-        new Thread(() -> {
             List<BowlingSingleResult> sessionResults = new ArrayList<>();
             for (BowlingSession session : sessionList) {
                 sessionResults.add(new BowlingSingleResult(Math.round(session.getAverage()), session.getDate()));
             }
             sessionResults.sort(Comparator.comparing(BowlingSingleResult::getResult).reversed());
-            List<RankedBowlingSingleResult> rankedBowlingSingleResults = new ArrayList<>();
+            List<RankedBowlingSingleResult> rankedBowlingSessionResults = new ArrayList<>();
             for (int i = 0; i < Math.min(sessionResults.size(), 10); i++) {
-                rankedBowlingSingleResults.add(new RankedBowlingSingleResult(sessionResults.get(i), i + 1));
+                rankedBowlingSessionResults.add(new RankedBowlingSingleResult(sessionResults.get(i), i + 1));
             }
-            topSessionViewAdapter = new TopNViewAdapter(rankedBowlingSingleResults);
-            lvTopSession.setAdapter(topSessionViewAdapter);
-            lvTopSession.setLayoutManager(new LinearLayoutManager(requireContext()));
-        }).start();
+            topSessionViewAdapter = new TopNViewAdapter(rankedBowlingSessionResults);
 
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (isAdded() && isResumed()) {
+                    Context context = requireContext();
+                    lblAvgPin.setText(context.getResources().getString(R.string.stat_kpi_avg_pin, Math.round(finalAvgPin)));
+                    lblAvgFirstBall.setText(context.getResources().getString(R.string.stat_kpi_avg_first_ball, finalAvgFirstBall));
+                    lblAvgOpenFrames.setText(context.getResources().getString(R.string.stat_kpi_avg_open_frames, finalAvgOpenFrames));
+                    lblTotalOpenFrames.setText(context.getResources().getString(R.string.stat_kpi_total_open_frames, finalTotalOpenFrames));
+                    lblTotalStrikes.setText(context.getResources().getString(R.string.stat_kpi_total_strikes, finalTotalStrikes));
+                    lblTotalSpares.setText(context.getResources().getString(R.string.stat_kpi_total_spares, finalTotalSpares));
+                    lblTotalSplits.setText(context.getResources().getString(R.string.stat_kpi_total_splits, finalTotalSplits));
+                    lblTotalGutter.setText(context.getResources().getString(R.string.stat_kpi_total_gutter, finalTotalGutter));
+                    lblTotalKillerShots.setText(context.getResources().getString(R.string.stat_kpi_total_killer_shots, finalTotalKillerShots));
+                    lblAvgStrikes.setText(context.getResources().getString(R.string.stat_kpi_avg_strike, finalAvgStrike));
+                    lblAvgSpares.setText(context.getResources().getString(R.string.stat_kpi_avg_spare, finalAvgSpare));
+                    lblAvgSplits.setText(context.getResources().getString(R.string.stat_kpi_avg_split, finalAvgSplit));
+                    lblAvgGutter.setText(context.getResources().getString(R.string.stat_kpi_avg_gutter, finalAvgGutter));
+                    lblAvgKillerShots.setText(context.getResources().getString(R.string.stat_kpi_avg_killer_shot, finalPercentKillerShot));
+                    lblGrandTotal.setText(context.getResources().getString(R.string.stat_kpi_grand_total, finalTotalPinFall));
+                    lblTotalGames.setText(context.getResources().getString(R.string.stat_kpi_total_games, finalTotalGames));
+                    lblAvgPinPerSession.setText(context.getResources().getString(R.string.stat_kpi_pins_per_session, finalPinsPerSession));
+                    lblAvgGamesPerSession.setText(context.getResources().getString(R.string.stat_kpi_games_per_session, finalGamesPerSession));
+                    lblPerfectGames.setText(context.getResources().getString(R.string.stat_kpi_perfect_games, finalCounter));
+                    lvTopSingle.setAdapter(topSingleViewAdapter);
+                    lvTopSingle.setLayoutManager(new LinearLayoutManager(requireContext()));
+                    lvTopSession.setAdapter(topSessionViewAdapter);
+                    lvTopSession.setLayoutManager(new LinearLayoutManager(requireContext()));
+                    updateCharts();
+                }
+            });
+        }).start();
     }
 
     enum DateModifier {
