@@ -1,1 +1,50 @@
-/server/.idea/encodings.xml
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Java / Gradle
+.gradle/
+build/
+out/
+target/
+
+# Keep Gradle wrapper tracked
+!gradle/wrapper/gradle-wrapper.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# Node / Frontend
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker local overrides
+docker-compose.override.yml
+
+# Spring Initializr helper file
+backend/HELP.md
+
+# Capacitor / native build output
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/ios/App/build/
+frontend/ios/App/Pods/
